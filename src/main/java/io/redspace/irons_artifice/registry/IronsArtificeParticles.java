@@ -11,6 +11,7 @@ import io.redspace.irons_artifice.client.particle.MuzzleFlashParticleType;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -87,6 +88,11 @@ public final class IronsArtificeParticles {
                     return ColorParticleOption.streamCodec(this);
                 }
             });
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CASING_SMALL =
+            PARTICLE_TYPES.register("casing_small", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CASING_LONG =
+            PARTICLE_TYPES.register("casing_long", () -> new SimpleParticleType(false));
 
     public static void register(IEventBus modEventBus) {
         PARTICLE_TYPES.register(modEventBus);
