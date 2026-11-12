@@ -12,8 +12,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
@@ -45,7 +47,11 @@ public record PlayableSound(Holder<SoundEvent> soundEventHolder, float volume, f
     }
 
     public void play(Level level, Vec3 vec, SoundSource soundSource) {
-        play(level, vec.x, vec.y, vec.z, soundSource);
+        play(level, null, vec, soundSource);
+    }
+
+    public void play(Level level, @Nullable Entity except, Vec3 vec, SoundSource soundSource) {
+        level.playSound(except, vec.x, vec.y, vec.z, this.soundEventHolder, soundSource, this.volume, this.samplePitch(level.getRandom()));
     }
 
     /**

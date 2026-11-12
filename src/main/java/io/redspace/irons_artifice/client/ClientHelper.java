@@ -31,6 +31,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -191,10 +192,13 @@ public final class ClientHelper {
         if (level == null) {
             return;
         }
-        Vec3 pos = new Vec3(msg.x(), msg.y(), msg.z());
+        playGunshotSounds(msg.source(), new Vec3(msg.x(), msg.y(), msg.z()), msg.sounds());
+    }
+
+    public static void playGunshotSounds(SoundSource source, Vec3 pos, List<GunShotSoundSettings> sounds) {
         RandomSource random = RandomSource.create();
-        for (GunShotSoundSettings settings : msg.sounds()) {
-            var instance = new GunShotSoundInstance(settings, msg.source(), random, pos);
+        for (GunShotSoundSettings settings : sounds) {
+            var instance = new GunShotSoundInstance(settings, source, random, pos);
             if (instance.getDelay() > 0) {
                 Minecraft.getInstance().getSoundManager().playDelayed(instance, instance.getDelay());
             } else {
