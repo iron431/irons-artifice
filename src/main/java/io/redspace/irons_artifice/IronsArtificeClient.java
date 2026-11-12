@@ -20,6 +20,7 @@ import io.redspace.irons_artifice.client.gui.GunScopeOverlay;
 import io.redspace.irons_artifice.client.particle.BlockDustParticle;
 import io.redspace.irons_artifice.client.particle.BulletImpactParticle;
 import io.redspace.irons_artifice.client.particle.BulletTrailParticle;
+import io.redspace.irons_artifice.client.particle.CasingParticle;
 import io.redspace.irons_artifice.client.particle.FairyDustParticle;
 import io.redspace.irons_artifice.client.particle.ImpactBlockParticle;
 import io.redspace.irons_artifice.client.particle.LightningTrailEmitterParticle;
@@ -180,6 +181,8 @@ public class IronsArtificeClient {
         event.registerSpriteSet(IronsArtificeParticles.FAIRY_DUST.get(), FairyDustParticle.Provider::new);
         event.registerSpriteSet(IronsArtificeParticles.LIGHTNING_TRAIL.get(), LightningTrailEmitterParticle.Provider::new);
         event.registerSpriteSet(IronsArtificeParticles.EXPLOSION_96.get(), TintedExplosionParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.CASING_SMALL.get(), CasingParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.CASING_LONG.get(), CasingParticle.Provider::new);
 
         event.registerSpecial(IronsArtificeParticles.SPLASH.get(), new SplashParticle.Provider());
     }
