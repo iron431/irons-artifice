@@ -155,12 +155,13 @@ public final class Guns {
             .animationAdjusters(AnimationAdjuster.HARMONICA_MAGAZINE)
             .build();
 
-    public static final GunProfile M4A1 = GunProfile.builder(30, 6, 40, FireMode.AUTO, ArmPoseKind.RIFLE,
+    public static final GunProfile M4A1 = GunProfile.builder(30, 6, 35, FireMode.AUTO, ArmPoseKind.RIFLE,
                     ShotComponentTemplate.builder(7, 1, 0.015, 2, RecoilProfile.of(7.5f, .35f, 0.6f, 6969))
                             .gunshotSound(
                                     GunShotSoundSettings.standardShot(IronsArtificeSounds.CLOCKWORK_RIFLE_SHOOT, 1f),
                                     GunShotSoundSettings.standardEcho(IronsArtificeSounds.BULLET_ECHO_GENERIC, 1f),
                                     PlayableSound.holder(SoundEvents.DISPENSER_FAIL))
+                            .bulletSpeedMultiplier(1.75)
                             .build())
             .reloadCues(ReloadCueStack.of(
                     new ReloadCue(0.38f, PlayableSound.of(IronsArtificeSounds.CLOCKWORK_RIFLE_EJECT_MAG, 1.25f, 0.9f, 1.1f)),
