@@ -14,7 +14,7 @@ public class FreezePostHit implements PostHitEffect {
 
     @Override
     public void postHit(ServerLevel level, Bullet bullet, HitResult hitResult, Entity entity) {
-        if (!Utils.canHarm(bullet.getOwner(), entity)) {
+        if (!Utils.canHarm(bullet.getOwner(), entity) || !entity.canFreeze()) {
             return;
         }
         entity.setTicksFrozen(Math.min(entity.getTicksRequiredToFreeze() * 5,
