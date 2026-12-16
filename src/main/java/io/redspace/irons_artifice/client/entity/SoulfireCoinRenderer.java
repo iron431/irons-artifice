@@ -3,7 +3,7 @@ package io.redspace.irons_artifice.client.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.redspace.irons_artifice.entity.SoulfireCoin;
-import io.redspace.irons_artifice.registry.ItemRegistry;
+import io.redspace.irons_artifice.registry.IronsArtificeItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -36,7 +36,7 @@ public class SoulfireCoinRenderer extends EntityRenderer<SoulfireCoin, SoulfireC
     @Override
     public void extractRenderState(SoulfireCoin entity, SoulRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
-        itemModelResolver.updateForTopItem(state.item, new ItemStack(ItemRegistry.SOULFIRE_COIN.get()), ItemDisplayContext.GROUND, entity.level(), null, 0);
+        itemModelResolver.updateForTopItem(state.item, new ItemStack(IronsArtificeItems.SOULFIRE_COIN.get()), ItemDisplayContext.GROUND, entity.level(), null, 0);
     }
 
     @Override

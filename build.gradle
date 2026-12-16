@@ -191,10 +191,8 @@ ${latestChangesContent}
         projectId = projectModrinth
         minecraftVersions.add(minecraft_version)
         environment = CLIENT_AND_SERVER
-        requires {
-            id = "8BmcQJ2H"
-            slug = "geckolib"
-        }
+        requires("geckolib")
+        requires("irons-lib")
     }
 
 }
