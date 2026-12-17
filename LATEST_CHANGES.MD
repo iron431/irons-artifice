@@ -24,6 +24,7 @@
   - `irons_artifice:breaks_blocks`
 - Added gun config to serverconfig. Affects shot parameters. Currently, cannot change gun parameters (magazine size, modifier count).
 - Added new small muzzle flash particle
+- Added an equip delay. A gun cannot fire until its equip animation finishes. The `irons_artifice:equip_speed_multiplier` attribute changes it, and gun config can set `irons_artifice:equip_delay` and `irons_artifice:equip_speed_multiplier`
 
 ### Changes
 

@@ -251,7 +251,9 @@ public final class TestCatalog {
             new PlainTest("draw_ends_after_delay", BOX_SMALL, 60, EquipDelayTests::drawEndsAfterDelay),
             new PlainTest("return_to_same_gun_restarts", BOX_SMALL, 60, EquipDelayTests::returnToSameGunRestarts),
             new PlainTest("hands_draw_independently", BOX_SMALL, 60, EquipDelayTests::handsDrawIndependently),
-            new PlainTest("zero_equip_delay_fires_at_once", BOX_SMALL, 60, EquipDelayTests::zeroEquipDelayFiresAtOnce)
+            new PlainTest("zero_equip_delay_fires_at_once", BOX_SMALL, 60, EquipDelayTests::zeroEquipDelayFiresAtOnce),
+            new PlainTest("equip_early_shot_queues", BOX_SMALL, 60, EquipDelayTests::equipEarlyShotQueues),
+            new PlainTest("equip_early_shot_flushes", BOX_SMALL, 60, EquipDelayTests::equipEarlyShotFlushes)
     );
 
     private TestCatalog() {

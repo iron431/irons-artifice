@@ -122,12 +122,16 @@ public final class GunplayManager {
      * @return whether the shot was held rather than discarded
      */
     public static boolean queueEarlyShot(LivingEntity shooter, Vec3 direction) {
-        int remaining = FireDelayState.remaining(shooter);
+        int remaining = ticksUntilFireable(shooter);
         if (remaining <= 0 || remaining > EARLY_SHOT_TOLERANCE_TICKS) {
             return false;
         }
         PendingShot.set(shooter, new PendingShot(direction, shooter.level().getGameTime()));
         return true;
+    }
+
+    public static int ticksUntilFireable(LivingEntity shooter) {
+        return Math.max(FireDelayState.remaining(shooter), EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND));
     }
 
     /**

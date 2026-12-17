@@ -3,7 +3,9 @@ package io.redspace.irons_artifice.gametest;
 import io.redspace.irons_artifice.IronsArtifice;
 import io.redspace.irons_artifice.item.EquipDelayState;
 import io.redspace.irons_artifice.item.FireOutcome;
+import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
+import io.redspace.irons_artifice.item.PendingShot;
 import io.redspace.irons_artifice.registry.IronsArtificeAttributes;
 import io.redspace.irons_artifice.registry.IronsArtificeItems;
 import net.minecraft.core.BlockPos;
@@ -109,6 +111,33 @@ public final class EquipDelayTests {
             assertFire(helper, shooter, FireOutcome.FIRED, "no delay, no wait");
         });
         helper.succeed();
+    }
+
+    static void equipEarlyShotQueues(GameTestHelper helper) {
+        LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
+                TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
+        shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
+        helper.startSequence()
+                .thenIdle(2)
+                .thenExecute(() -> helper.assertFalse(GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD), "mid-draw shot is refused"))
+                .thenWaitUntil(() -> helper.assertValueEqual(EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
+                .thenExecute(() -> helper.assertTrue(GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD), "one tick from drawn is held"))
+                .thenSucceed();
+    }
+
+    static void equipEarlyShotFlushes(GameTestHelper helper) {
+        LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
+                TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
+        shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertValueEqual(EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
+                .thenExecute(() -> GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD))
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(GunItem.getMagazine(shooter.getMainHandItem()).count(), 0, "rounds left after the held shot");
+                    helper.assertTrue(PendingShot.get(shooter).isEmpty(), "held shot fired when the draw ended");
+                })
+                .thenSucceed();
     }
 
     private static void assertFire(GameTestHelper helper, LivingEntity shooter, FireOutcome expected, String what) {

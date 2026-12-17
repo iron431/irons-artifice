@@ -77,10 +77,10 @@ public class ServerEvents {
         }
         var level = living.level();
         if (FireDelayState.get(living).duration() > 0) {
-            boolean finished = FireDelayState.tick(living, gunItem, level);
-            if (finished && !level.isClientSide()) {
-                GunplayManager.flushPendingShot(living);
-            }
+            FireDelayState.tick(living, gunItem, level);
+        }
+        if (!level.isClientSide() && !PendingShot.get(living).isEmpty() && GunplayManager.ticksUntilFireable(living) == 0) {
+            GunplayManager.flushPendingShot(living);
         }
         // let reload ticking (and sfx handling) be server authoritative
         if (GunItem.isReloading(itemStack)) {
