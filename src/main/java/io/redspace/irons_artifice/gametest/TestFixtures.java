@@ -1,5 +1,6 @@
 package io.redspace.irons_artifice.gametest;
 
+import com.geckolib.animatable.GeoItem;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.gun.ShotProfile;
@@ -12,15 +13,16 @@ import io.redspace.irons_artifice.item.MagazineContents;
 import io.redspace.irons_artifice.item.PendingShot;
 import io.redspace.irons_artifice.item.ReloadState;
 import io.redspace.irons_artifice.menu.GunContainer;
+import io.redspace.irons_artifice.registry.DataAttachmentRegistry;
 import io.redspace.irons_artifice.registry.IronsArtificeEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -100,7 +102,10 @@ public final class TestFixtures {
         if (!held.isEmpty()) {
             ReloadState.remove(held);
         }
-        DrawTimeState.markDrawn(shooter, InteractionHand.MAIN_HAND);
+        if (held.getItem() instanceof GunItem) {
+            DrawTimeState.Draw drawn = new DrawTimeState.Draw(GeoItem.getOrAssignId(held, (ServerLevel) shooter.level()), Integer.MIN_VALUE);
+            shooter.setData(DataAttachmentRegistry.DRAW_TIME.get(), new DrawTimeState(drawn, shooter.getExistingData(DataAttachmentRegistry.DRAW_TIME.get()).map(DrawTimeState::offHand).orElse(null)));
+        }
     }
 
     // ---------------------------------------------------------------------------------------

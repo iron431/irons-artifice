@@ -9,13 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The gun each hand is drawing and the entity ticks it has been held. A hand with no gun holds null.
+ * The gun each hand is drawing and the entity's tickCount when it was drawn. A hand with no gun holds null.
  */
 public record DrawTimeState(@Nullable Draw mainHand, @Nullable Draw offHand) {
 
     public static final DrawTimeState NONE = new DrawTimeState(null, null);
 
-    public record Draw(long gunId, long ticksHeld) {
+    public record Draw(long gunId, long startTickCount) {
     }
 
     public static void tick(LivingEntity living) {
@@ -38,27 +38,15 @@ public record DrawTimeState(@Nullable Draw mainHand, @Nullable Draw offHand) {
         if (draw == null || draw.gunId != FireDelayState.gunIdOf(stack)) {
             return drawTimeTicks;
         }
-        return (int) Math.max(0, drawTimeTicks - draw.ticksHeld);
+        return (int) Math.max(0, drawTimeTicks - (living.tickCount - draw.startTickCount));
     }
 
     public static boolean isDrawing(LivingEntity living, InteractionHand hand) {
         return remaining(living, hand) > 0;
     }
 
-    public static void markDrawn(LivingEntity living, InteractionHand hand) {
-        ItemStack stack = living.getItemInHand(hand);
-        if (!(stack.getItem() instanceof GunItem)) {
-            return;
-        }
-        Draw drawn = new Draw(assignId(living, stack), Integer.MAX_VALUE);
-        DrawTimeState state = get(living);
-        living.setData(DataAttachmentRegistry.DRAW_TIME.get(), hand == InteractionHand.MAIN_HAND
-                ? new DrawTimeState(drawn, state.offHand)
-                : new DrawTimeState(state.mainHand, drawn));
-    }
-
     private static DrawTimeState get(LivingEntity living) {
-        return living.getData(DataAttachmentRegistry.DRAW_TIME.get());
+        return living.getExistingData(DataAttachmentRegistry.DRAW_TIME.get()).orElse(NONE);
     }
 
     private @Nullable Draw draw(InteractionHand hand) {
@@ -72,9 +60,9 @@ public record DrawTimeState(@Nullable Draw mainHand, @Nullable Draw offHand) {
         }
         long gunId = assignId(living, stack);
         if (current != null && current.gunId == gunId) {
-            return new Draw(gunId, current.ticksHeld + 1);
+            return current;
         }
-        return new Draw(gunId, 0);
+        return new Draw(gunId, living.tickCount);
     }
 
     private static long assignId(LivingEntity living, ItemStack stack) {
