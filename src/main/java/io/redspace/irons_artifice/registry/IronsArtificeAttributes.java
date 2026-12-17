@@ -27,7 +27,7 @@ public final class IronsArtificeAttributes {
     public static final DeferredHolder<Attribute, GunRangedAttribute> IN_AIR_PENALTY = rangedAttribute(ShotComponents.IN_AIR_PENALTY);
     public static final DeferredHolder<Attribute, GunRangedAttribute> FIRE_RATE = rangedAttribute(ShotComponents.FIRE_RATE);
     public static final DeferredHolder<Attribute, GunRangedAttribute> RELOAD_SPEED = rangedAttribute(ShotComponents.RELOAD_SPEED_MULTIPLIER);
-    public static final DeferredHolder<Attribute, GunRangedAttribute> EQUIP_SPEED_MULTIPLIER = rangedAttribute(ShotComponents.EQUIP_SPEED_MULTIPLIER);
+    public static final DeferredHolder<Attribute, GunRangedAttribute> DRAW_SPEED_MULTIPLIER = rangedAttribute(ShotComponents.DRAW_SPEED_MULTIPLIER);
     public static final DeferredHolder<Attribute, GunRangedAttribute> AMMO_CONSUME_CHANCE = rangedAttribute(ShotComponents.AMMO_CONSUME_CHANCE);
     public static final DeferredHolder<Attribute, GunRangedAttribute> ACCELERATING = rangedAttribute(ShotComponents.ACCELERATING);
     public static final DeferredHolder<Attribute, GunRangedAttribute> BULLET_SPEED = rangedAttribute(ShotComponents.BULLET_SPEED);

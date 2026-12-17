@@ -5,7 +5,7 @@ import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.data.ValueModifier;
 import io.redspace.irons_artifice.gun.Guns;
 import io.redspace.irons_artifice.gun.ShotProfile;
-import io.redspace.irons_artifice.item.EquipDelayState;
+import io.redspace.irons_artifice.item.DrawTimeState;
 import io.redspace.irons_artifice.item.FireOutcome;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
@@ -23,34 +23,34 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
-public final class EquipDelayTests {
+public final class DrawTimeTests {
 
     private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
 
-    static void gunEquipSpeedShortensDelay(GameTestHelper helper) {
+    static void gunDrawSpeedShortensDrawTime(GameTestHelper helper) {
         ShotProfile profile = TestFixtures.composedProfile(helper, musketShooter(helper));
-        int normalTicks = profile.equipDelayTicks();
-        profile.modifyValue(ShotComponents.EQUIP_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.MULTIPLY_TOTAL));
-        helper.assertTrue(Math.abs(profile.equipDelayTicks() * 2 - normalTicks) <= 1,
-                "double equip speed halves the draw: " + normalTicks + " ticks became " + profile.equipDelayTicks());
+        int normalTicks = profile.drawTimeTicks();
+        profile.modifyValue(ShotComponents.DRAW_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.MULTIPLY_TOTAL));
+        helper.assertTrue(Math.abs(profile.drawTimeTicks() * 2 - normalTicks) <= 1,
+                "double draw speed halves the draw: " + normalTicks + " ticks became " + profile.drawTimeTicks());
         helper.succeed();
     }
 
-    static void equipSpeedAttributeShortensDelay(GameTestHelper helper) {
+    static void drawSpeedAttributeShortensDrawTime(GameTestHelper helper) {
         LivingEntity shooter = musketShooter(helper);
         ShotProfile modified = TestFixtures.composedProfile(helper, shooter);
-        modified.modifyValue(ShotComponents.EQUIP_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.ADD));
-        addEquipSpeed(shooter);
-        helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).equipDelayTicks(), modified.equipDelayTicks(),
-                "draw with +1 equip speed attribute");
+        modified.modifyValue(ShotComponents.DRAW_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.ADD));
+        addDrawSpeed(shooter);
+        helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).drawTimeTicks(), modified.drawTimeTicks(),
+                "draw with +1 draw speed attribute");
         helper.succeed();
     }
 
-    static void equipAnimationSpansDelay(GameTestHelper helper) {
+    static void equipAnimationSpansDrawTime(GameTestHelper helper) {
         ShotProfile profile = TestFixtures.composedProfile(helper, musketShooter(helper));
-        profile.modifyValue(ShotComponents.EQUIP_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.MULTIPLY_TOTAL));
-        double animationTicks = Guns.MUSKET.baseProfile().getOrDefault(ShotComponents.EQUIP_DELAY).compute();
-        TestFixtures.assertClose(helper, animationTicks / profile.equipAnimationSpeed(), profile.equipDelayTicks(),
+        profile.modifyValue(ShotComponents.DRAW_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.MULTIPLY_TOTAL));
+        double animationTicks = Guns.MUSKET.baseProfile().getOrDefault(ShotComponents.DRAW_TIME).compute();
+        TestFixtures.assertClose(helper, animationTicks / profile.equipAnimationSpeed(), profile.drawTimeTicks(),
                 "ticks the sped-up animation plays");
         helper.succeed();
     }
@@ -59,7 +59,7 @@ public final class EquipDelayTests {
         LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
         shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
-        assertFire(helper, shooter, FireOutcome.EQUIP_DELAY_ACTIVE, "a gun swapped in this tick is still drawing");
+        assertFire(helper, shooter, FireOutcome.DRAW_TIME_ACTIVE, "a gun swapped in this tick is still drawing");
         helper.succeed();
     }
 
@@ -67,10 +67,10 @@ public final class EquipDelayTests {
         LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
         shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
-        int drawTicks = TestFixtures.composedProfile(helper, shooter).equipDelayTicks();
+        int drawTicks = TestFixtures.composedProfile(helper, shooter).drawTimeTicks();
         helper.startSequence()
                 .thenIdle(drawTicks - 2)
-                .thenExecute(() -> assertFire(helper, shooter, FireOutcome.EQUIP_DELAY_ACTIVE, "still drawing partway through"))
+                .thenExecute(() -> assertFire(helper, shooter, FireOutcome.DRAW_TIME_ACTIVE, "still drawing partway through"))
                 .thenIdle(3)
                 .thenExecute(() -> assertFire(helper, shooter, FireOutcome.FIRED, "fires once the draw ends"))
                 .thenSucceed();
@@ -84,7 +84,7 @@ public final class EquipDelayTests {
                 .thenIdle(2)
                 .thenExecute(() -> shooter.setItemSlot(EquipmentSlot.MAINHAND, musket))
                 .thenIdle(2)
-                .thenExecute(() -> assertFire(helper, shooter, FireOutcome.EQUIP_DELAY_ACTIVE, "returning to the same gun draws it again"))
+                .thenExecute(() -> assertFire(helper, shooter, FireOutcome.DRAW_TIME_ACTIVE, "returning to the same gun draws it again"))
                 .thenSucceed();
     }
 
@@ -94,19 +94,19 @@ public final class EquipDelayTests {
         helper.startSequence()
                 .thenIdle(2)
                 .thenExecute(() -> {
-                    helper.assertFalse(EquipDelayState.isDrawing(shooter, InteractionHand.MAIN_HAND), "mainhand stays drawn");
-                    helper.assertTrue(EquipDelayState.isDrawing(shooter, InteractionHand.OFF_HAND), "offhand pistol is drawing");
+                    helper.assertFalse(DrawTimeState.isDrawing(shooter, InteractionHand.MAIN_HAND), "mainhand stays drawn");
+                    helper.assertTrue(DrawTimeState.isDrawing(shooter, InteractionHand.OFF_HAND), "offhand pistol is drawing");
                     assertFire(helper, shooter, FireOutcome.FIRED, "mainhand fires");
                 })
                 .thenIdle(18)
-                .thenExecute(() -> helper.assertFalse(EquipDelayState.isDrawing(shooter, InteractionHand.OFF_HAND), "offhand draw ended"))
+                .thenExecute(() -> helper.assertFalse(DrawTimeState.isDrawing(shooter, InteractionHand.OFF_HAND), "offhand draw ended"))
                 .thenSucceed();
     }
 
-    static void zeroEquipDelayFiresAtOnce(GameTestHelper helper) {
+    static void zeroDrawTimeFiresAtOnce(GameTestHelper helper) {
         LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
-        GunConfigTests.withGunConfig(List.of(GunConfigTests.entry(IronsArtificeItems.MUSKET.get(), "irons_artifice:equip_delay", 0)), () -> {
+        GunConfigTests.withGunConfig(List.of(GunConfigTests.entry(IronsArtificeItems.MUSKET.get(), "irons_artifice:draw_time", 0)), () -> {
             shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
             assertFire(helper, shooter, FireOutcome.FIRED, "no delay, no wait");
         });
@@ -131,7 +131,7 @@ public final class EquipDelayTests {
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
         shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertValueEqual(EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
+                .thenWaitUntil(() -> helper.assertValueEqual(DrawTimeState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
                 .thenExecute(() -> {
                     GunplayManager.fireOrHold(shooter, TestFixtures.FORWARD);
                     helper.assertFalse(PendingShot.get(shooter).isEmpty(), "one tick from drawn is held");
@@ -156,11 +156,11 @@ public final class EquipDelayTests {
         return TestFixtures.firingShooter(helper, ORIGIN, loadedMusket());
     }
 
-    private static void addEquipSpeed(LivingEntity shooter) {
-        shooter.getAttribute(IronsArtificeAttributes.EQUIP_SPEED_MULTIPLIER).addTransientModifier(
+    private static void addDrawSpeed(LivingEntity shooter) {
+        shooter.getAttribute(IronsArtificeAttributes.DRAW_SPEED_MULTIPLIER).addTransientModifier(
                 new AttributeModifier(IronsArtifice.id("test"), 1, AttributeModifier.Operation.ADD_VALUE));
     }
 
-    private EquipDelayTests() {
+    private DrawTimeTests() {
     }
 }

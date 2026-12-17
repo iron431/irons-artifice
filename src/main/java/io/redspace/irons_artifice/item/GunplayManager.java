@@ -68,8 +68,8 @@ public final class GunplayManager {
         if (FireDelayState.isActive(shooter, stack)) {
             return FireOutcome.FIRE_DELAY_ACTIVE;
         }
-        if (EquipDelayState.isDrawing(shooter, hand)) {
-            return FireOutcome.EQUIP_DELAY_ACTIVE;
+        if (DrawTimeState.isDrawing(shooter, hand)) {
+            return FireOutcome.DRAW_TIME_ACTIVE;
         }
         if (GunItem.isReloading(stack)) {
             return FireOutcome.RELOADING;
@@ -122,7 +122,7 @@ public final class GunplayManager {
      */
     public static void fireOrHold(LivingEntity shooter, Vec3 direction) {
         FireOutcome outcome = tryFire(shooter, direction);
-        if (outcome == FireOutcome.FIRE_DELAY_ACTIVE || outcome == FireOutcome.EQUIP_DELAY_ACTIVE) {
+        if (outcome == FireOutcome.FIRE_DELAY_ACTIVE || outcome == FireOutcome.DRAW_TIME_ACTIVE) {
             holdEarlyShot(shooter, direction);
         }
     }
@@ -135,7 +135,7 @@ public final class GunplayManager {
     }
 
     public static int ticksUntilFireable(LivingEntity shooter) {
-        return Math.max(FireDelayState.remaining(shooter), EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND));
+        return Math.max(FireDelayState.remaining(shooter), DrawTimeState.remaining(shooter, InteractionHand.MAIN_HAND));
     }
 
     /**

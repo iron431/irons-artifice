@@ -192,7 +192,7 @@ public class GunItem extends BaseGeoItem {
         int bulletSpeedPercent = (int) (100 * shotProfile.value(ShotComponents.BULLET_SPEED) / Bullet.BASE_SPEED);
         String fireRate = ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(20.0 / shotProfile.fireDelayTicks());
         String reloadTime = ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(gunProfile.reloadTimeTicks() / 20f / shotProfile.value(ShotComponents.RELOAD_SPEED_MULTIPLIER));
-        String equipTime = ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(shotProfile.equipDelayTicks() / 20f);
+        String drawTime = ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(shotProfile.drawTimeTicks() / 20f);
         if (bulletCount > 1) {
             statBuilder.accept(Component.translatable("irons_artifice.tooltip.damage_per_bullet", highlightText.apply(damage), Component.literal(String.valueOf(bulletCount)).withStyle(ChatFormatting.YELLOW)));
             statBuilder.accept(Component.translatable("irons_artifice.tooltip.bullet_count", bulletCount).withStyle(ChatFormatting.YELLOW));
@@ -207,7 +207,7 @@ public class GunItem extends BaseGeoItem {
             statBuilder.accept(Component.translatable("irons_artifice.tooltip.fire_rate", highlightText.apply(fireRate)));
         }
         statBuilder.accept(Component.translatable("irons_artifice.tooltip.reload_time", highlightText.apply(reloadTime + "s")));
-        statBuilder.accept(Component.translatable("irons_artifice.tooltip.equip_time", highlightText.apply(equipTime + "s")));
+        statBuilder.accept(Component.translatable("irons_artifice.tooltip.draw_time", highlightText.apply(drawTime + "s")));
         statBuilder.accept(Component.translatable("irons_artifice.tooltip.ammo_capacity", highlightText.apply("" + gunProfile.magazineCapacity())));
         builder.accept(Component.translatable("irons_artifice.tooltip.modifier_count",
                         gunProfile.modifierSlots()

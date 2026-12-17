@@ -243,16 +243,16 @@ public final class TestCatalog {
             new PlainTest("gun_config_sets_boolean_component", BOX_SMALL, 20, GunConfigTests::setsBooleanComponent),
             new PlainTest("gun_config_skips_component_absent_from_map", BOX_SMALL, 20, GunConfigTests::skipsComponentAbsentFromMap),
             new PlainTest("gun_config_skips_mismatched_value_type", BOX_SMALL, 20, GunConfigTests::skipsMismatchedValueType),
-            new PlainTest("gun_equip_speed_shortens_delay", BOX_SMALL, 20, EquipDelayTests::gunEquipSpeedShortensDelay),
-            new PlainTest("equip_speed_attribute_shortens_delay", BOX_SMALL, 20, EquipDelayTests::equipSpeedAttributeShortensDelay),
-            new PlainTest("equip_animation_spans_delay", BOX_SMALL, 20, EquipDelayTests::equipAnimationSpansDelay),
-            new PlainTest("unseen_gun_is_drawing", BOX_SMALL, 60, EquipDelayTests::unseenGunIsDrawing),
-            new PlainTest("draw_ends_after_delay", BOX_SMALL, 60, EquipDelayTests::drawEndsAfterDelay),
-            new PlainTest("return_to_same_gun_restarts", BOX_SMALL, 60, EquipDelayTests::returnToSameGunRestarts),
-            new PlainTest("hands_draw_independently", BOX_SMALL, 60, EquipDelayTests::handsDrawIndependently),
-            new PlainTest("zero_equip_delay_fires_at_once", BOX_SMALL, 60, EquipDelayTests::zeroEquipDelayFiresAtOnce),
-            new PlainTest("mid_draw_shot_not_held", BOX_SMALL, 60, EquipDelayTests::midDrawShotNotHeld),
-            new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, EquipDelayTests::shotHeldUntilDrawn)
+            new PlainTest("gun_draw_speed_shortens_draw_time", BOX_SMALL, 20, DrawTimeTests::gunDrawSpeedShortensDrawTime),
+            new PlainTest("draw_speed_attribute_shortens_draw_time", BOX_SMALL, 20, DrawTimeTests::drawSpeedAttributeShortensDrawTime),
+            new PlainTest("equip_animation_spans_draw_time", BOX_SMALL, 20, DrawTimeTests::equipAnimationSpansDrawTime),
+            new PlainTest("unseen_gun_is_drawing", BOX_SMALL, 60, DrawTimeTests::unseenGunIsDrawing),
+            new PlainTest("draw_ends_after_delay", BOX_SMALL, 60, DrawTimeTests::drawEndsAfterDelay),
+            new PlainTest("return_to_same_gun_restarts", BOX_SMALL, 60, DrawTimeTests::returnToSameGunRestarts),
+            new PlainTest("hands_draw_independently", BOX_SMALL, 60, DrawTimeTests::handsDrawIndependently),
+            new PlainTest("zero_draw_time_fires_at_once", BOX_SMALL, 60, DrawTimeTests::zeroDrawTimeFiresAtOnce),
+            new PlainTest("mid_draw_shot_not_held", BOX_SMALL, 60, DrawTimeTests::midDrawShotNotHeld),
+            new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, DrawTimeTests::shotHeldUntilDrawn)
     );
 
     private TestCatalog() {

@@ -11,20 +11,20 @@ import org.jspecify.annotations.Nullable;
 /**
  * The gun each hand is drawing and the entity ticks it has been held. A hand with no gun holds null.
  */
-public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
+public record DrawTimeState(@Nullable Draw mainHand, @Nullable Draw offHand) {
 
-    public static final EquipDelayState NONE = new EquipDelayState(null, null);
+    public static final DrawTimeState NONE = new DrawTimeState(null, null);
 
     public record Draw(long gunId, long ticksHeld) {
     }
 
     public static void tick(LivingEntity living) {
-        EquipDelayState state = get(living);
-        EquipDelayState next = new EquipDelayState(
+        DrawTimeState state = get(living);
+        DrawTimeState next = new DrawTimeState(
                 nextDraw(living, InteractionHand.MAIN_HAND, state.mainHand),
                 nextDraw(living, InteractionHand.OFF_HAND, state.offHand));
         if (!next.equals(state)) {
-            living.setData(DataAttachmentRegistry.EQUIP_DELAY.get(), next);
+            living.setData(DataAttachmentRegistry.DRAW_TIME.get(), next);
         }
     }
 
@@ -33,12 +33,12 @@ public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
         if (!(stack.getItem() instanceof GunItem gunItem)) {
             return 0;
         }
-        int equipDelayTicks = GunplayManager.compose(living, gunItem.getGun(), stack).equipDelayTicks();
+        int drawTimeTicks = GunplayManager.compose(living, gunItem.getGun(), stack).drawTimeTicks();
         Draw draw = get(living).draw(hand);
         if (draw == null || draw.gunId != FireDelayState.gunIdOf(stack)) {
-            return equipDelayTicks;
+            return drawTimeTicks;
         }
-        return (int) Math.max(0, equipDelayTicks - draw.ticksHeld);
+        return (int) Math.max(0, drawTimeTicks - draw.ticksHeld);
     }
 
     public static boolean isDrawing(LivingEntity living, InteractionHand hand) {
@@ -51,14 +51,14 @@ public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
             return;
         }
         Draw drawn = new Draw(assignId(living, stack), Integer.MAX_VALUE);
-        EquipDelayState state = get(living);
-        living.setData(DataAttachmentRegistry.EQUIP_DELAY.get(), hand == InteractionHand.MAIN_HAND
-                ? new EquipDelayState(drawn, state.offHand)
-                : new EquipDelayState(state.mainHand, drawn));
+        DrawTimeState state = get(living);
+        living.setData(DataAttachmentRegistry.DRAW_TIME.get(), hand == InteractionHand.MAIN_HAND
+                ? new DrawTimeState(drawn, state.offHand)
+                : new DrawTimeState(state.mainHand, drawn));
     }
 
-    private static EquipDelayState get(LivingEntity living) {
-        return living.getData(DataAttachmentRegistry.EQUIP_DELAY.get());
+    private static DrawTimeState get(LivingEntity living) {
+        return living.getData(DataAttachmentRegistry.DRAW_TIME.get());
     }
 
     private @Nullable Draw draw(InteractionHand hand) {

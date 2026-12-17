@@ -39,7 +39,7 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
         public static final int DEFAULT_PROJECTILE_COUNT = 1;
         public static final double DEFAULT_GRAVITY = 0.05;
         public static final double DEFAULT_KNOCKBACK = 0.3;
-        public static final int DEFAULT_EQUIP_DELAY_TICKS = 15;
+        public static final int DEFAULT_DRAW_TIME_TICKS = 15;
 
         // required
         private final double damage;
@@ -53,7 +53,7 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
         private double bulletSpeed = Bullet.BASE_SPEED;
         private double gravity = DEFAULT_GRAVITY;
         private double knockback = DEFAULT_KNOCKBACK;
-        private int equipDelayTicks = DEFAULT_EQUIP_DELAY_TICKS;
+        private int drawTimeTicks = DEFAULT_DRAW_TIME_TICKS;
 
         // everything else, applied in order after the base components
         private final List<Consumer<ShotComponentMap>> steps = new ArrayList<>();
@@ -97,8 +97,8 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
             return this;
         }
 
-        public Builder equipDelay(int ticks) {
-            this.equipDelayTicks = ticks;
+        public Builder drawTime(int ticks) {
+            this.drawTimeTicks = ticks;
             return this;
         }
 
@@ -160,7 +160,7 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
             double bulletSpeed = this.bulletSpeed;
             double gravity = this.gravity;
             double knockback = this.knockback;
-            int equipDelayTicks = this.equipDelayTicks;
+            int drawTimeTicks = this.drawTimeTicks;
             return () -> {
                 ShotComponentMap map = new ShotComponentMap();
                 map.set(ShotComponents.PROJECTILE_COUNT, Value.of(projectileCount));
@@ -172,9 +172,9 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
                 map.set(ShotComponents.CAMERA_RECOIL, cameraRecoil);
                 map.set(ShotComponents.CHARACTER_BLOWBACK, Value.of(characterBlowback));
                 map.set(ShotComponents.FIRE_DELAY, Value.of(fireDelayTicks));
-                map.set(ShotComponents.EQUIP_DELAY, Value.of(equipDelayTicks));
+                map.set(ShotComponents.DRAW_TIME, Value.of(drawTimeTicks));
                 // set these as trivial defaults so that config can edit them
-                map.set(ShotComponents.EQUIP_SPEED_MULTIPLIER, Value.of(1));
+                map.set(ShotComponents.DRAW_SPEED_MULTIPLIER, Value.of(1));
                 map.set(ShotComponents.RELOAD_SPEED_MULTIPLIER, Value.of(1));
                 map.set(ShotComponents.CAMERA_RECOIL_MULTIPLIER, Value.of(1));
 

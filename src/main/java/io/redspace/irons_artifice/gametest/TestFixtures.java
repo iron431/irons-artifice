@@ -3,7 +3,7 @@ package io.redspace.irons_artifice.gametest;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.gun.ShotProfile;
-import io.redspace.irons_artifice.item.EquipDelayState;
+import io.redspace.irons_artifice.item.DrawTimeState;
 import io.redspace.irons_artifice.item.FireDelayState;
 import io.redspace.irons_artifice.item.FireOutcome;
 import io.redspace.irons_artifice.item.GunItem;
@@ -100,7 +100,7 @@ public final class TestFixtures {
         if (!held.isEmpty()) {
             ReloadState.remove(held);
         }
-        EquipDelayState.markDrawn(shooter, InteractionHand.MAIN_HAND);
+        DrawTimeState.markDrawn(shooter, InteractionHand.MAIN_HAND);
     }
 
     // ---------------------------------------------------------------------------------------
