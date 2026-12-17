@@ -163,7 +163,7 @@ public class ServerEvents {
     private static void performEquipEffects(ServerLevel serverLevel, GunItem gunItem, LivingEntity entity, ItemStack equippedStack) {
         ClientboundGunAnimationPacket packet = new ClientboundGunAnimationPacket(entity.getId(), GeoItem.getOrAssignId(equippedStack, serverLevel),
                 equippedStack == entity.getMainHandItem() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND,
-                GunAnimations.EQUIP, 1.0, 0);
+                GunAnimations.EQUIP, GunplayManager.compose(entity, gunItem.getGun(), equippedStack).equipAnimationSpeed(), 0);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, packet);
         if (gunItem.getGun().equipSound() != null && entity instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, new ClientboundEquipSoundPacket(SoundSource.PLAYERS, gunItem));

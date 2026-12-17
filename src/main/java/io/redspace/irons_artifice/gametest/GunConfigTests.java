@@ -98,14 +98,14 @@ public final class GunConfigTests {
         helper.assertTrue(Math.abs(expected - actual) < TOLERANCE, what + ": expected " + expected + ", got " + actual);
     }
 
-    private static UnmodifiableConfig entry(Item item, String component, Object value) {
+    static UnmodifiableConfig entry(Item item, String component, Object value) {
         Config config = Config.inMemory();
         config.valueMap().put("item", BuiltInRegistries.ITEM.getKey(item).toString());
         config.valueMap().put(component, value);
         return config;
     }
 
-    private static void withGunConfig(List<UnmodifiableConfig> entries, Runnable body) {
+    static void withGunConfig(List<UnmodifiableConfig> entries, Runnable body) {
         List<? extends UnmodifiableConfig> original = ServerConfig.GUN_OVERRIDES.get();
         boolean enabled = ServerConfig.GUN_OVERRIDES_ENABLED.get();
         ServerConfig.GUN_OVERRIDES.set(entries);

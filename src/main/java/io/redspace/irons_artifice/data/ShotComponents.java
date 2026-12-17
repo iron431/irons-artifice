@@ -19,6 +19,8 @@ public final class ShotComponents {
     public static final ComponentType<Value> IN_AIR_PENALTY = new ComponentType<>(IronsArtifice.id("in_air_penalty"), () -> Value.of(1.5), Sentiment.NEGATIVE);
     public static final ComponentType<Value> FIRE_DELAY = new ComponentType<>(IronsArtifice.id("fire_delay"), () -> Value.of(1), Sentiment.NEGATIVE);
     public static final ComponentType<Value> FIRE_RATE = new ComponentType<>(IronsArtifice.id("fire_rate"), () -> Value.of(1), Sentiment.POSITIVE);
+    public static final ComponentType<Value> EQUIP_DELAY = new ComponentType<>(IronsArtifice.id("equip_delay"), () -> Value.of(15), Sentiment.NEGATIVE);
+    public static final ComponentType<Value> EQUIP_SPEED_MULTIPLIER = new ComponentType<>(IronsArtifice.id("equip_speed_multiplier"), () -> Value.of(1), Sentiment.POSITIVE);
     public static final ComponentType<Value> AMMO_CONSUME_CHANCE = new ComponentType<>(IronsArtifice.id("ammo_consume_chance"), () -> Value.of(1), Sentiment.NEGATIVE);
     public static final ComponentType<Boolean> FORCE_AUTO_FIRE = new ComponentType<>(IronsArtifice.id("force_auto_fire"), () -> false, Sentiment.POSITIVE);
     public static final ComponentType<Value> ACCELERATING = new ComponentType<>(IronsArtifice.id("accelerating"), () -> Value.of(0), Sentiment.POSITIVE);

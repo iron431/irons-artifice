@@ -59,6 +59,15 @@ public record ShotProfile(ItemStack itemStack, GunProfile gun, MagazineContents 
         return Math.max(1, (int) Math.round(value(ShotComponents.FIRE_DELAY) / Math.max(1e-6, value(ShotComponents.FIRE_RATE))));
     }
 
+    public int equipDelayTicks() {
+        return Math.max(0, (int) Math.round(value(ShotComponents.EQUIP_DELAY) / Math.max(1e-6, value(ShotComponents.EQUIP_SPEED_MULTIPLIER))));
+    }
+
+    /** The gun's own equip delay is its equip animation length, so this speed makes the animation span the draw. */
+    public double equipAnimationSpeed() {
+        return gun.baseProfile().getOrDefault(ShotComponents.EQUIP_DELAY).compute() / Math.max(1, equipDelayTicks());
+    }
+
     public FireMode fireMode() {
         return components.getOrDefault(ShotComponents.FORCE_AUTO_FIRE) ? FireMode.AUTO : gun.fireMode();
     }
