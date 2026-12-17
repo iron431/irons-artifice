@@ -3,6 +3,7 @@ package io.redspace.irons_artifice.gametest;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.gun.ShotProfile;
+import io.redspace.irons_artifice.item.EquipDelayState;
 import io.redspace.irons_artifice.item.FireDelayState;
 import io.redspace.irons_artifice.item.FireOutcome;
 import io.redspace.irons_artifice.item.GunItem;
@@ -19,6 +20,7 @@ import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -98,6 +100,7 @@ public final class TestFixtures {
         if (!held.isEmpty()) {
             ReloadState.remove(held);
         }
+        EquipDelayState.markDrawn(shooter, InteractionHand.MAIN_HAND);
     }
 
     // ---------------------------------------------------------------------------------------

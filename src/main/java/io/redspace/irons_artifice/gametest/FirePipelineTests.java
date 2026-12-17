@@ -90,8 +90,7 @@ public final class FirePipelineTests {
         TestFixtures.resetShotState(shooter);
         ItemStack neverRendered = TestFixtures.gunWith(IronsArtificeItems.MUSKET.get(), 1);
         shooter.setItemSlot(EquipmentSlot.MAINHAND, neverRendered);
-        helper.assertValueEqual(GunplayManager.tryFire(shooter, TestFixtures.FORWARD),
-                FireOutcome.FIRED, "a never-rendered gun fires");
+        FireDelayState.start(shooter, neverRendered, 10, 1.0F);
         helper.assertValueEqual(FireDelayState.get(shooter).gunId(), FireDelayState.UNKEYED,
                 "a never-rendered stack's cycle is keyed UNKEYED");
         ItemStack otherGun = TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1);

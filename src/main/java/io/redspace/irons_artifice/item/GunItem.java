@@ -1,6 +1,7 @@
 package io.redspace.irons_artifice.item;
 
 import com.geckolib.animatable.GeoAnimatable;
+import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
@@ -25,12 +26,14 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemInstance;
@@ -99,6 +102,12 @@ public class GunItem extends BaseGeoItem {
         }
         player.playSound(SoundEvents.SPYGLASS_USE, 1.0F, 1.0F);
         return ItemUtils.startUsingInstantly(level, player, hand);
+    }
+
+    @Override
+    public void inventoryTick(@NonNull ItemStack stack, @NonNull ServerLevel level, @NonNull Entity owner, @Nullable EquipmentSlot slot) {
+        GeoItem.getOrAssignId(stack, level);
+        super.inventoryTick(stack, level, owner, slot);
     }
 
     @Override

@@ -68,6 +68,9 @@ public final class GunplayManager {
         if (FireDelayState.isActive(shooter, stack)) {
             return FireOutcome.FIRE_DELAY_ACTIVE;
         }
+        if (EquipDelayState.isDrawing(shooter, hand)) {
+            return FireOutcome.EQUIP_DELAY_ACTIVE;
+        }
         if (GunItem.isReloading(stack)) {
             return FireOutcome.RELOADING;
         }

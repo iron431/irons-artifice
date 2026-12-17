@@ -246,7 +246,12 @@ public final class TestCatalog {
             new PlainTest("musket_base_equip_delay", BOX_SMALL, 20, EquipDelayTests::musketBaseEquipDelay),
             new PlainTest("equip_speed_attribute_shortens_delay", BOX_SMALL, 20, EquipDelayTests::equipSpeedAttributeShortensDelay),
             new PlainTest("gun_config_sets_equip_delay", BOX_SMALL, 20, EquipDelayTests::configSetsEquipDelay),
-            new PlainTest("equip_animation_spans_delay", BOX_SMALL, 20, EquipDelayTests::equipAnimationSpansDelay)
+            new PlainTest("equip_animation_spans_delay", BOX_SMALL, 20, EquipDelayTests::equipAnimationSpansDelay),
+            new PlainTest("unseen_gun_is_drawing", BOX_SMALL, 60, EquipDelayTests::unseenGunIsDrawing),
+            new PlainTest("draw_ends_after_delay", BOX_SMALL, 60, EquipDelayTests::drawEndsAfterDelay),
+            new PlainTest("return_to_same_gun_restarts", BOX_SMALL, 60, EquipDelayTests::returnToSameGunRestarts),
+            new PlainTest("hands_draw_independently", BOX_SMALL, 60, EquipDelayTests::handsDrawIndependently),
+            new PlainTest("zero_equip_delay_fires_at_once", BOX_SMALL, 60, EquipDelayTests::zeroEquipDelayFiresAtOnce)
     );
 
     private TestCatalog() {

@@ -8,6 +8,7 @@ import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.entity.DrownedPirateHelper;
 import io.redspace.irons_artifice.item.BulletContainerContents;
 import io.redspace.irons_artifice.item.BulletContainerItem;
+import io.redspace.irons_artifice.item.EquipDelayState;
 import io.redspace.irons_artifice.item.FireDelayState;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
@@ -68,6 +69,7 @@ public class ServerEvents {
         if (!(event.getEntity() instanceof LivingEntity living)) {
             return;
         }
+        EquipDelayState.tick(living);
         // fixme: mainhand only
         ItemStack itemStack = living.getMainHandItem();
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {

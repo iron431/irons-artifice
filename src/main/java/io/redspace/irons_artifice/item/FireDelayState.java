@@ -89,7 +89,7 @@ public record FireDelayState(long gunId, int progress, int duration, int cueInde
     /**
      * reuse geckolib id'ing
      */
-    private static long gunIdOf(ItemStack stack) {
+    static long gunIdOf(ItemStack stack) {
         Long id = stack.get(GeckoLibConstants.STACK_ANIMATABLE_ID_COMPONENT.get());
         return id == null ? UNKEYED : id;
     }
