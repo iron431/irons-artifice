@@ -62,13 +62,11 @@ public record FireDelayState(long gunId, int progress, int duration, int cueInde
 
     /**
      * Advances the cycle by one tick and plays any cues crossed.
-     *
-     * @return whether the cycle has finished
      */
-    public static boolean tick(LivingEntity living, GunItem gun, Level level) {
+    public static void tick(LivingEntity living, GunItem gun, Level level) {
         FireDelayState state = get(living);
         if (state.duration <= 0) {
-            return true;
+            return;
         }
         int progress = state.progress + 1;
         float percent = (float) progress / state.duration;
@@ -79,11 +77,10 @@ public record FireDelayState(long gunId, int progress, int duration, int cueInde
 
         if (progress >= state.duration) {
             clear(living);
-            return true;
+            return;
         }
         living.setData(DataAttachmentRegistry.FIRE_DELAY.get(),
                 new FireDelayState(state.gunId, progress, state.duration, nextCue, state.pitchMultiplier));
-        return false;
     }
 
     /**

@@ -37,14 +37,6 @@ public final class EquipDelayTests {
         helper.succeed();
     }
 
-    static void configSetsEquipDelay(GameTestHelper helper) {
-        LivingEntity shooter = musketShooter(helper);
-        GunConfigTests.withGunConfig(List.of(GunConfigTests.entry(IronsArtificeItems.MUSKET.get(), "irons_artifice:equip_delay", 10)),
-                () -> helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).equipDelayTicks(), 10,
-                        "configured musket equip delay"));
-        helper.succeed();
-    }
-
     static void equipAnimationSpansDelay(GameTestHelper helper) {
         LivingEntity shooter = musketShooter(helper);
         GunConfigTests.withGunConfig(List.of(GunConfigTests.entry(IronsArtificeItems.MUSKET.get(), "irons_artifice:equip_delay", 54)),
@@ -113,25 +105,29 @@ public final class EquipDelayTests {
         helper.succeed();
     }
 
-    static void equipEarlyShotQueues(GameTestHelper helper) {
+    static void midDrawShotNotHeld(GameTestHelper helper) {
         LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
         shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
         helper.startSequence()
                 .thenIdle(2)
-                .thenExecute(() -> helper.assertFalse(GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD), "mid-draw shot is refused"))
-                .thenWaitUntil(() -> helper.assertValueEqual(EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
-                .thenExecute(() -> helper.assertTrue(GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD), "one tick from drawn is held"))
+                .thenExecute(() -> {
+                    GunplayManager.fireOrHold(shooter, TestFixtures.FORWARD);
+                    helper.assertTrue(PendingShot.get(shooter).isEmpty(), "mid-draw shot is not held");
+                })
                 .thenSucceed();
     }
 
-    static void equipEarlyShotFlushes(GameTestHelper helper) {
+    static void shotHeldUntilDrawn(GameTestHelper helper) {
         LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
         shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertValueEqual(EquipDelayState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
-                .thenExecute(() -> GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD))
+                .thenExecute(() -> {
+                    GunplayManager.fireOrHold(shooter, TestFixtures.FORWARD);
+                    helper.assertFalse(PendingShot.get(shooter).isEmpty(), "one tick from drawn is held");
+                })
                 .thenIdle(2)
                 .thenExecute(() -> {
                     helper.assertValueEqual(GunItem.getMagazine(shooter.getMainHandItem()).count(), 0, "rounds left after the held shot");

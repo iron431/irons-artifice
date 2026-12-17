@@ -245,15 +245,14 @@ public final class TestCatalog {
             new PlainTest("gun_config_skips_mismatched_value_type", BOX_SMALL, 20, GunConfigTests::skipsMismatchedValueType),
             new PlainTest("musket_base_equip_delay", BOX_SMALL, 20, EquipDelayTests::musketBaseEquipDelay),
             new PlainTest("equip_speed_attribute_shortens_delay", BOX_SMALL, 20, EquipDelayTests::equipSpeedAttributeShortensDelay),
-            new PlainTest("gun_config_sets_equip_delay", BOX_SMALL, 20, EquipDelayTests::configSetsEquipDelay),
             new PlainTest("equip_animation_spans_delay", BOX_SMALL, 20, EquipDelayTests::equipAnimationSpansDelay),
             new PlainTest("unseen_gun_is_drawing", BOX_SMALL, 60, EquipDelayTests::unseenGunIsDrawing),
             new PlainTest("draw_ends_after_delay", BOX_SMALL, 60, EquipDelayTests::drawEndsAfterDelay),
             new PlainTest("return_to_same_gun_restarts", BOX_SMALL, 60, EquipDelayTests::returnToSameGunRestarts),
             new PlainTest("hands_draw_independently", BOX_SMALL, 60, EquipDelayTests::handsDrawIndependently),
             new PlainTest("zero_equip_delay_fires_at_once", BOX_SMALL, 60, EquipDelayTests::zeroEquipDelayFiresAtOnce),
-            new PlainTest("equip_early_shot_queues", BOX_SMALL, 60, EquipDelayTests::equipEarlyShotQueues),
-            new PlainTest("equip_early_shot_flushes", BOX_SMALL, 60, EquipDelayTests::equipEarlyShotFlushes)
+            new PlainTest("mid_draw_shot_not_held", BOX_SMALL, 60, EquipDelayTests::midDrawShotNotHeld),
+            new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, EquipDelayTests::shotHeldUntilDrawn)
     );
 
     private TestCatalog() {

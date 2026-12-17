@@ -4,6 +4,7 @@ import io.redspace.irons_artifice.IronsArtifice;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
+import io.redspace.irons_artifice.mixin.MultiPlayerGameModeAccessor;
 import io.redspace.irons_artifice.network.packets.ServerboundFireGunPacket;
 import io.redspace.irons_artifice.network.packets.ServerboundOpenModifierMenuPacket;
 import io.redspace.irons_artifice.network.packets.ServerboundReloadGunPacket;
@@ -83,6 +84,8 @@ public final class InputHandler {
             attackHeldLastTick = attackHeld;
             return;
         }
+        // send a hotbar-key swap this tick, as a scroll swap is: the server starts the draw when the swap arrives
+        ((MultiPlayerGameModeAccessor) minecraft.gameMode).irons_artifice$ensureHasSentCarriedItem();
         ItemStack held = player.getMainHandItem();
         ShotProfile profile = GunplayManager.compose(player, gunItem.getGun(), held);
 

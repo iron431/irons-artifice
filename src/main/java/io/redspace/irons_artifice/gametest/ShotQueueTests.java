@@ -28,9 +28,8 @@ public final class ShotQueueTests {
 
         FireDelayState.start(shooter, shooter.getMainHandItem(), 1, 1.0F);
 
-        boolean queued = GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD);
-        helper.assertTrue(queued, "shot inside the tolerance window was queued");
-        helper.assertFalse(PendingShot.get(shooter).isEmpty(), "a pending shot was stored");
+        GunplayManager.fireOrHold(shooter, TestFixtures.FORWARD);
+        helper.assertFalse(PendingShot.get(shooter).isEmpty(), "shot inside the tolerance window was held");
 
         // The entity tick flushes only once the delay has cleared.
         FireDelayState.clear(shooter);
@@ -53,10 +52,9 @@ public final class ShotQueueTests {
         FireDelayState.start(shooter, shooter.getMainHandItem(),
                 GunplayManager.EARLY_SHOT_TOLERANCE_TICKS + 20, 1.0F);
 
-        boolean queued = GunplayManager.queueEarlyShot(shooter, TestFixtures.FORWARD);
+        GunplayManager.fireOrHold(shooter, TestFixtures.FORWARD);
 
-        helper.assertFalse(queued, "shot outside the tolerance window was refused");
-        helper.assertTrue(PendingShot.get(shooter).isEmpty(), "nothing was stored for a refused shot");
+        helper.assertTrue(PendingShot.get(shooter).isEmpty(), "shot outside the tolerance window was not held");
 
         helper.succeed();
     }

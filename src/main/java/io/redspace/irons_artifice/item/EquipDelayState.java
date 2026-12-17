@@ -9,16 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The gun each hand is drawing and the game tick its draw started. A hand with no gun holds null.
+ * The gun each hand is drawing and the entity ticks it has been held. A hand with no gun holds null.
  */
 public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
 
     public static final EquipDelayState NONE = new EquipDelayState(null, null);
 
-    /** Far enough back that no equip delay outlasts it. */
-    private static final long LONG_AGO = Long.MIN_VALUE / 2;
-
-    public record Draw(long gunId, long startTick) {
+    public record Draw(long gunId, long ticksHeld) {
     }
 
     public static void tick(LivingEntity living) {
@@ -41,8 +38,7 @@ public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
         if (draw == null || draw.gunId != FireDelayState.gunIdOf(stack)) {
             return equipDelayTicks;
         }
-        long elapsed = living.level().getGameTime() - draw.startTick;
-        return (int) Math.max(0, equipDelayTicks - elapsed);
+        return (int) Math.max(0, equipDelayTicks - draw.ticksHeld);
     }
 
     public static boolean isDrawing(LivingEntity living, InteractionHand hand) {
@@ -54,7 +50,7 @@ public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
         if (!(stack.getItem() instanceof GunItem)) {
             return;
         }
-        Draw drawn = new Draw(assignId(living, stack), LONG_AGO);
+        Draw drawn = new Draw(assignId(living, stack), Integer.MAX_VALUE);
         EquipDelayState state = get(living);
         living.setData(DataAttachmentRegistry.EQUIP_DELAY.get(), hand == InteractionHand.MAIN_HAND
                 ? new EquipDelayState(drawn, state.offHand)
@@ -76,9 +72,9 @@ public record EquipDelayState(@Nullable Draw mainHand, @Nullable Draw offHand) {
         }
         long gunId = assignId(living, stack);
         if (current != null && current.gunId == gunId) {
-            return current;
+            return new Draw(gunId, current.ticksHeld + 1);
         }
-        return new Draw(gunId, living.level().getGameTime());
+        return new Draw(gunId, 0);
     }
 
     private static long assignId(LivingEntity living, ItemStack stack) {

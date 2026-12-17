@@ -117,17 +117,21 @@ public final class GunplayManager {
     }
 
     /**
-     * Holds a shot that missed the gate by no more than {@link #EARLY_SHOT_TOLERANCE_TICKS}.
-     *
-     * @return whether the shot was held rather than discarded
+     * Fires a shot the client already predicted, holding it if it missed the gate by no more than
+     * {@link #EARLY_SHOT_TOLERANCE_TICKS}.
      */
-    public static boolean queueEarlyShot(LivingEntity shooter, Vec3 direction) {
-        int remaining = ticksUntilFireable(shooter);
-        if (remaining <= 0 || remaining > EARLY_SHOT_TOLERANCE_TICKS) {
-            return false;
+    public static void fireOrHold(LivingEntity shooter, Vec3 direction) {
+        FireOutcome outcome = tryFire(shooter, direction);
+        if (outcome == FireOutcome.FIRE_DELAY_ACTIVE || outcome == FireOutcome.EQUIP_DELAY_ACTIVE) {
+            holdEarlyShot(shooter, direction);
         }
-        PendingShot.set(shooter, new PendingShot(direction, shooter.level().getGameTime()));
-        return true;
+    }
+
+    private static void holdEarlyShot(LivingEntity shooter, Vec3 direction) {
+        int remaining = ticksUntilFireable(shooter);
+        if (remaining > 0 && remaining <= EARLY_SHOT_TOLERANCE_TICKS) {
+            PendingShot.set(shooter, new PendingShot(direction, shooter.level().getGameTime()));
+        }
     }
 
     public static int ticksUntilFireable(LivingEntity shooter) {
