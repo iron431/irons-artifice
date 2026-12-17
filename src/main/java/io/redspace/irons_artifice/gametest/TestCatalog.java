@@ -245,7 +245,7 @@ public final class TestCatalog {
             new PlainTest("gun_config_skips_mismatched_value_type", BOX_SMALL, 20, GunConfigTests::skipsMismatchedValueType),
             new PlainTest("gun_draw_speed_shortens_draw_time", BOX_SMALL, 20, DrawTimeTests::gunDrawSpeedShortensDrawTime),
             new PlainTest("draw_speed_attribute_shortens_draw_time", BOX_SMALL, 20, DrawTimeTests::drawSpeedAttributeShortensDrawTime),
-            new PlainTest("equip_animation_spans_draw_time", BOX_SMALL, 20, DrawTimeTests::equipAnimationSpansDrawTime),
+            new PlainTest("equip_animation_follows_draw_speed", BOX_SMALL, 20, DrawTimeTests::equipAnimationFollowsDrawSpeed),
             new PlainTest("unseen_gun_is_drawing", BOX_SMALL, 60, DrawTimeTests::unseenGunIsDrawing),
             new PlainTest("draw_ends_after_delay", BOX_SMALL, 60, DrawTimeTests::drawEndsAfterDelay),
             new PlainTest("return_to_same_gun_restarts", BOX_SMALL, 60, DrawTimeTests::returnToSameGunRestarts),

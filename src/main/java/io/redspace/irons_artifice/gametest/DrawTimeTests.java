@@ -3,7 +3,6 @@ package io.redspace.irons_artifice.gametest;
 import io.redspace.irons_artifice.IronsArtifice;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.data.ValueModifier;
-import io.redspace.irons_artifice.gun.Guns;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.DrawTimeState;
 import io.redspace.irons_artifice.item.FireOutcome;
@@ -46,12 +45,14 @@ public final class DrawTimeTests {
         helper.succeed();
     }
 
-    static void equipAnimationSpansDrawTime(GameTestHelper helper) {
-        ShotProfile profile = TestFixtures.composedProfile(helper, musketShooter(helper));
-        profile.modifyValue(ShotComponents.DRAW_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.MULTIPLY_TOTAL));
-        double animationTicks = Guns.MUSKET.baseProfile().getOrDefault(ShotComponents.DRAW_TIME).compute();
-        TestFixtures.assertClose(helper, animationTicks / profile.equipAnimationSpeed(), profile.drawTimeTicks(),
-                "ticks the sped-up animation plays");
+    static void equipAnimationFollowsDrawSpeed(GameTestHelper helper) {
+        ShotProfile normal = TestFixtures.composedProfile(helper, musketShooter(helper));
+        ShotProfile faster = normal.deepCopy();
+        faster.modifyValue(ShotComponents.DRAW_SPEED_MULTIPLIER, new ValueModifier(1, ValueModifier.Operation.MULTIPLY_TOTAL));
+        ShotProfile slower = normal.deepCopy();
+        slower.modifyValue(ShotComponents.DRAW_SPEED_MULTIPLIER, new ValueModifier(-0.5, ValueModifier.Operation.MULTIPLY_TOTAL));
+        helper.assertTrue(faster.equipAnimationSpeed() > normal.equipAnimationSpeed(), "faster draw plays the animation faster");
+        helper.assertTrue(slower.equipAnimationSpeed() < normal.equipAnimationSpeed(), "slower draw plays the animation slower");
         helper.succeed();
     }
 

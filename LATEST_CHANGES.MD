@@ -24,7 +24,7 @@
   - `irons_artifice:breaks_blocks`
 - Added gun config to serverconfig. Affects shot parameters. Currently, cannot change gun parameters (magazine size, modifier count).
 - Added new small muzzle flash particle
-- Added a draw time. A gun cannot fire until its equip animation finishes. The `irons_artifice:draw_speed_multiplier` attribute changes it, and gun config can set `irons_artifice:draw_time` and `irons_artifice:draw_speed_multiplier`
+- Added a draw time. A gun cannot fire until it has been held for its draw time, and the equip animation scales with it. The `irons_artifice:draw_speed_multiplier` attribute changes it, and gun config can set `irons_artifice:draw_time` and `irons_artifice:draw_speed_multiplier`
 
 ### Changes
 

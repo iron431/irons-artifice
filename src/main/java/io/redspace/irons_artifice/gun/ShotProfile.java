@@ -64,8 +64,8 @@ public record ShotProfile(ItemStack itemStack, GunProfile gun, MagazineContents 
     }
 
     public double equipAnimationSpeed() {
-        double equipAnimationTicks = gun.baseProfile().getOrDefault(ShotComponents.DRAW_TIME).compute();
-        return equipAnimationTicks / Math.max(1, drawTimeTicks());
+        double baseDrawTicks = gun.baseProfile().getOrDefault(ShotComponents.DRAW_TIME).compute();
+        return baseDrawTicks / Math.max(1, drawTimeTicks());
     }
 
     public FireMode fireMode() {
