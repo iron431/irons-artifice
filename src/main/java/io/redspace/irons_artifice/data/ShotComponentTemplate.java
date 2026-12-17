@@ -39,7 +39,6 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
         public static final int DEFAULT_PROJECTILE_COUNT = 1;
         public static final double DEFAULT_GRAVITY = 0.05;
         public static final double DEFAULT_KNOCKBACK = 0.3;
-        public static final int DEFAULT_DRAW_TIME_TICKS = 15;
 
         // required
         private final double damage;
@@ -53,7 +52,7 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
         private double bulletSpeed = Bullet.BASE_SPEED;
         private double gravity = DEFAULT_GRAVITY;
         private double knockback = DEFAULT_KNOCKBACK;
-        private int drawTimeTicks = DEFAULT_DRAW_TIME_TICKS;
+        private double drawTimeTicks = ShotComponents.DRAW_TIME.provideDefaultValue().base();
 
         // everything else, applied in order after the base components
         private final List<Consumer<ShotComponentMap>> steps = new ArrayList<>();
@@ -160,7 +159,7 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
             double bulletSpeed = this.bulletSpeed;
             double gravity = this.gravity;
             double knockback = this.knockback;
-            int drawTimeTicks = this.drawTimeTicks;
+            double drawTimeTicks = this.drawTimeTicks;
             return () -> {
                 ShotComponentMap map = new ShotComponentMap();
                 map.set(ShotComponents.PROJECTILE_COUNT, Value.of(projectileCount));

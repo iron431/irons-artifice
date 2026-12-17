@@ -84,7 +84,7 @@ public final class InputHandler {
             attackHeldLastTick = attackHeld;
             return;
         }
-        // send a hotbar-key swap this tick, as a scroll swap is: the server starts the draw when the swap arrives
+        // send a pending hotbar swap now so the server starts the draw on this tick
         ((MultiPlayerGameModeAccessor) minecraft.gameMode).irons_artifice$ensureHasSentCarriedItem();
         ItemStack held = player.getMainHandItem();
         ShotProfile profile = GunplayManager.compose(player, gunItem.getGun(), held);

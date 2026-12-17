@@ -31,7 +31,7 @@ public final class ServerConfig {
                         "Each [[guns.overrides]] table names one gun item id, and sets components by id.",
                         "Component value overrides can be numerical or boolean (true/false)",
                         "Only components already in the gun's base stats can be changed. Common component ids:",
-                        "  \"irons_artifice:damage\", \"irons_artifice:spread\", \"irons_artifice:fire_delay\", \"irons_artifice:draw_time\", \"irons_artifice:draw_speed_multiplier\", \"irons_artifice:projectile_count\", \"irons_artifice:bullet_speed\", \"irons_artifice:knockback\", \"irons_artifice:character_blowback\"",
+                        "  \"irons_artifice:damage\", \"irons_artifice:spread\", \"irons_artifice:fire_delay\", \"irons_artifice:draw_time\", \"irons_artifice:draw_speed_multiplier\", \"irons_artifice:projectile_count\", \"irons_artifice:bullet_speed\", \"irons_artifice:knockback\", \"irons_artifice:character_blowback\", \"irons_artifice:reload_speed_multiplier\", \"irons_artifice:camera_recoil_multiplier\"",
                         "Example:",
                         "  [[guns.overrides]]",
                         "  item = \"irons_artifice:musket\"",

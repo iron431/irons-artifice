@@ -92,6 +92,7 @@ public final class DrawTimeTests {
     static void handsDrawIndependently(GameTestHelper helper) {
         LivingEntity shooter = musketShooter(helper);
         shooter.setItemSlot(EquipmentSlot.OFFHAND, TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
+        int offhandDrawTicks = DrawTimeState.remaining(shooter, InteractionHand.OFF_HAND);
         helper.startSequence()
                 .thenIdle(2)
                 .thenExecute(() -> {
@@ -99,7 +100,7 @@ public final class DrawTimeTests {
                     helper.assertTrue(DrawTimeState.isDrawing(shooter, InteractionHand.OFF_HAND), "offhand pistol is drawing");
                     assertFire(helper, shooter, FireOutcome.FIRED, "mainhand fires");
                 })
-                .thenIdle(18)
+                .thenIdle(offhandDrawTicks - 1)
                 .thenExecute(() -> helper.assertFalse(DrawTimeState.isDrawing(shooter, InteractionHand.OFF_HAND), "offhand draw ended"))
                 .thenSucceed();
     }
@@ -176,8 +177,5 @@ public final class DrawTimeTests {
     private static void addDrawSpeed(LivingEntity shooter) {
         shooter.getAttribute(IronsArtificeAttributes.DRAW_SPEED_MULTIPLIER).addTransientModifier(
                 new AttributeModifier(IronsArtifice.id("test"), 1, AttributeModifier.Operation.ADD_VALUE));
-    }
-
-    private DrawTimeTests() {
     }
 }
