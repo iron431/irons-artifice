@@ -1,6 +1,10 @@
 package io.redspace.irons_artifice.gametest;
 
 import io.redspace.irons_artifice.IronsArtifice;
+import io.redspace.irons_artifice.data.ComponentType;
+import io.redspace.irons_artifice.data.ShotComponents;
+import io.redspace.irons_artifice.data.Value;
+import io.redspace.irons_artifice.gun.Guns;
 import io.redspace.irons_artifice.item.EquipDelayState;
 import io.redspace.irons_artifice.item.FireOutcome;
 import io.redspace.irons_artifice.item.GunItem;
@@ -23,28 +27,29 @@ public final class EquipDelayTests {
 
     private static final BlockPos ORIGIN = new BlockPos(1, 1, 1);
 
-    static void musketBaseEquipDelay(GameTestHelper helper) {
+    static void gunEquipSpeedShortensDelay(GameTestHelper helper) {
         LivingEntity shooter = musketShooter(helper);
-        helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).equipDelayTicks(), 27, "musket equip delay");
+        helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).equipDelayTicks(), musketDrawTicks(0), "musket equip delay");
         helper.succeed();
     }
 
     static void equipSpeedAttributeShortensDelay(GameTestHelper helper) {
         LivingEntity shooter = musketShooter(helper);
-        doubleEquipSpeed(shooter);
-        helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).equipDelayTicks(), 14,
-                "27 ticks at double speed rounds to 14");
+        addEquipSpeed(shooter);
+        helper.assertValueEqual(TestFixtures.composedProfile(helper, shooter).equipDelayTicks(), musketDrawTicks(1), "sped-up musket equip delay");
         helper.succeed();
     }
 
     static void equipAnimationSpansDelay(GameTestHelper helper) {
         LivingEntity shooter = musketShooter(helper);
+        double animationTicks = musketBase(ShotComponents.EQUIP_DELAY);
+        double configuredTicks = Math.round(54 / musketBase(ShotComponents.EQUIP_SPEED_MULTIPLIER));
         GunConfigTests.withGunConfig(List.of(GunConfigTests.entry(IronsArtificeItems.MUSKET.get(), "irons_artifice:equip_delay", 54)),
-                () -> TestFixtures.assertClose(helper, TestFixtures.composedProfile(helper, shooter).equipAnimationSpeed(), 0.5,
-                        "animation stretches over a configured draw"));
-        doubleEquipSpeed(shooter);
-        TestFixtures.assertClose(helper, TestFixtures.composedProfile(helper, shooter).equipAnimationSpeed(), 27.0 / 14,
-                "animation fits the shortened draw");
+                () -> TestFixtures.assertClose(helper, TestFixtures.composedProfile(helper, shooter).equipAnimationSpeed(),
+                        animationTicks / configuredTicks, "animation stretches over a configured draw"));
+        addEquipSpeed(shooter);
+        TestFixtures.assertClose(helper, TestFixtures.composedProfile(helper, shooter).equipAnimationSpeed(),
+                animationTicks / musketDrawTicks(1), "animation fits the shortened draw");
         helper.succeed();
     }
 
@@ -60,10 +65,11 @@ public final class EquipDelayTests {
         LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
                 TestFixtures.gunWith(IronsArtificeItems.FLINTLOCK_PISTOL.get(), 1));
         shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
+        int drawTicks = musketDrawTicks(0);
         helper.startSequence()
-                .thenIdle(20)
+                .thenIdle(drawTicks - 2)
                 .thenExecute(() -> assertFire(helper, shooter, FireOutcome.EQUIP_DELAY_ACTIVE, "still drawing partway through"))
-                .thenIdle(10)
+                .thenIdle(3)
                 .thenExecute(() -> assertFire(helper, shooter, FireOutcome.FIRED, "fires once the draw ends"))
                 .thenSucceed();
     }
@@ -148,7 +154,15 @@ public final class EquipDelayTests {
         return TestFixtures.firingShooter(helper, ORIGIN, loadedMusket());
     }
 
-    private static void doubleEquipSpeed(LivingEntity shooter) {
+    private static double musketBase(ComponentType<Value> type) {
+        return Guns.MUSKET.baseProfile().getOrDefault(type).compute();
+    }
+
+    private static int musketDrawTicks(double addedEquipSpeed) {
+        return (int) Math.round(musketBase(ShotComponents.EQUIP_DELAY) / (musketBase(ShotComponents.EQUIP_SPEED_MULTIPLIER) + addedEquipSpeed));
+    }
+
+    private static void addEquipSpeed(LivingEntity shooter) {
         shooter.getAttribute(IronsArtificeAttributes.EQUIP_SPEED_MULTIPLIER).addTransientModifier(
                 new AttributeModifier(IronsArtifice.id("test"), 1, AttributeModifier.Operation.ADD_VALUE));
     }

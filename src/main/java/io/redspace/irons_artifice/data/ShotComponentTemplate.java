@@ -173,7 +173,11 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
                 map.set(ShotComponents.CHARACTER_BLOWBACK, Value.of(characterBlowback));
                 map.set(ShotComponents.FIRE_DELAY, Value.of(fireDelayTicks));
                 map.set(ShotComponents.EQUIP_DELAY, Value.of(equipDelayTicks));
+                // set these as trivial defaults so that config can edit them
                 map.set(ShotComponents.EQUIP_SPEED_MULTIPLIER, Value.of(1));
+                map.set(ShotComponents.RELOAD_SPEED_MULTIPLIER, Value.of(1));
+                map.set(ShotComponents.CAMERA_RECOIL_MULTIPLIER, Value.of(1));
+
                 for (Consumer<ShotComponentMap> step : frozen) {
                     step.accept(map);
                 }

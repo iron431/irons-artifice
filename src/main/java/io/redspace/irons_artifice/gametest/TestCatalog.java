@@ -243,7 +243,7 @@ public final class TestCatalog {
             new PlainTest("gun_config_sets_boolean_component", BOX_SMALL, 20, GunConfigTests::setsBooleanComponent),
             new PlainTest("gun_config_skips_component_absent_from_map", BOX_SMALL, 20, GunConfigTests::skipsComponentAbsentFromMap),
             new PlainTest("gun_config_skips_mismatched_value_type", BOX_SMALL, 20, GunConfigTests::skipsMismatchedValueType),
-            new PlainTest("musket_base_equip_delay", BOX_SMALL, 20, EquipDelayTests::musketBaseEquipDelay),
+            new PlainTest("gun_equip_speed_shortens_delay", BOX_SMALL, 20, EquipDelayTests::gunEquipSpeedShortensDelay),
             new PlainTest("equip_speed_attribute_shortens_delay", BOX_SMALL, 20, EquipDelayTests::equipSpeedAttributeShortensDelay),
             new PlainTest("equip_animation_spans_delay", BOX_SMALL, 20, EquipDelayTests::equipAnimationSpansDelay),
             new PlainTest("unseen_gun_is_drawing", BOX_SMALL, 60, EquipDelayTests::unseenGunIsDrawing),
