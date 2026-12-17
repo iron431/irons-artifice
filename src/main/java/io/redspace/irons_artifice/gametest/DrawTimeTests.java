@@ -144,6 +144,22 @@ public final class DrawTimeTests {
                 .thenSucceed();
     }
 
+    static void shotHeldAfterSwapFromCyclingGun(GameTestHelper helper) {
+        LivingEntity shooter = TestFixtures.firingShooter(helper, ORIGIN,
+                TestFixtures.gunWith(IronsArtificeItems.ARQUEBUS.get(), 1));
+        assertFire(helper, shooter, FireOutcome.FIRED, "arquebus fires");
+        shooter.setItemSlot(EquipmentSlot.MAINHAND, loadedMusket());
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertValueEqual(DrawTimeState.remaining(shooter, InteractionHand.MAIN_HAND), 1, "draw remaining"))
+                .thenExecute(() -> {
+                    GunplayManager.fireOrHold(shooter, TestFixtures.FORWARD);
+                    helper.assertFalse(PendingShot.get(shooter).isEmpty(), "one tick from drawn is held while the arquebus cycles");
+                })
+                .thenIdle(2)
+                .thenExecute(() -> helper.assertValueEqual(GunItem.getMagazine(shooter.getMainHandItem()).count(), 0, "musket rounds left"))
+                .thenSucceed();
+    }
+
     private static void assertFire(GameTestHelper helper, LivingEntity shooter, FireOutcome expected, String what) {
         helper.assertValueEqual(GunplayManager.tryFire(shooter, TestFixtures.FORWARD), expected, what);
     }

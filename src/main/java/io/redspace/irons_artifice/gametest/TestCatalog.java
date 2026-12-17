@@ -252,7 +252,8 @@ public final class TestCatalog {
             new PlainTest("hands_draw_independently", BOX_SMALL, 60, DrawTimeTests::handsDrawIndependently),
             new PlainTest("zero_draw_time_fires_at_once", BOX_SMALL, 60, DrawTimeTests::zeroDrawTimeFiresAtOnce),
             new PlainTest("mid_draw_shot_not_held", BOX_SMALL, 60, DrawTimeTests::midDrawShotNotHeld),
-            new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, DrawTimeTests::shotHeldUntilDrawn)
+            new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, DrawTimeTests::shotHeldUntilDrawn),
+            new PlainTest("shot_held_after_swap_from_cycling_gun", BOX_SMALL, 60, DrawTimeTests::shotHeldAfterSwapFromCyclingGun)
     );
 
     private TestCatalog() {

@@ -135,7 +135,8 @@ public final class GunplayManager {
     }
 
     public static int ticksUntilFireable(LivingEntity shooter) {
-        return Math.max(FireDelayState.remaining(shooter), DrawTimeState.remaining(shooter, InteractionHand.MAIN_HAND));
+        int fireDelay = FireDelayState.isActive(shooter, shooter.getMainHandItem()) ? FireDelayState.remaining(shooter) : 0;
+        return Math.max(fireDelay, DrawTimeState.remaining(shooter, InteractionHand.MAIN_HAND));
     }
 
     /**

@@ -5,8 +5,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A shot that arrived at the server slightly before the shooter's fire delay had elapsed, held until
- * it has. Useful for smoothing over network jitter
+ * A shot that arrived at the server slightly before the shooter's gun could fire, held until it can.
+ * Useful for smoothing over network jitter
  *
  * @param direction         aim direction the shot was fired with, used unchanged when it runs
  * @param queuedAtGameTime  server game time when it was queued, for expiry
