@@ -4,6 +4,7 @@ import io.redspace.irons_artifice.IronsArtifice;
 import io.redspace.irons_artifice.gun.ShotProfile;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
+import io.redspace.irons_artifice.mixin.MultiPlayerGameModeAccessor;
 import io.redspace.irons_artifice.network.packets.ServerboundFireGunPacket;
 import io.redspace.irons_artifice.network.packets.ServerboundOpenModifierMenuPacket;
 import io.redspace.irons_artifice.network.packets.ServerboundReloadGunPacket;
@@ -49,17 +50,30 @@ public final class InputHandler {
         handleFireInput(minecraft, player);
 
         while (Keybinds.OPEN_MODIFIER_MENU.consumeClick()) {
-            if (player.getMainHandItem().getItem() instanceof GunItem) {
-                ClientPacketDistributor.sendToServer(ServerboundOpenModifierMenuPacket.INSTANCE);
-            }
+            tryOpenModifierMenu(player);
         }
 
         while (Keybinds.RELOAD.consumeClick()) {
-            if (minecraft.screen == null && !player.isSpectator() && player.getMainHandItem().getItem() instanceof GunItem
-                    && !GunItem.isReloading(player.getMainHandItem())) {
-                ClientPacketDistributor.sendToServer(ServerboundReloadGunPacket.INSTANCE);
-            }
+            tryInitiateReload(minecraft, player);
         }
+    }
+
+    private static boolean tryInitiateReload(Minecraft minecraft, LocalPlayer player) {
+        if (minecraft.screen == null && !player.isSpectator() && player.getMainHandItem().getItem() instanceof GunItem
+                && !GunItem.isReloading(player.getMainHandItem())) {
+            // todo: run on client first, only send on successful reload result
+            ClientPacketDistributor.sendToServer(ServerboundReloadGunPacket.INSTANCE);
+            return true;
+        }
+        return false;
+    }
+
+    private static boolean tryOpenModifierMenu(LocalPlayer player) {
+        if (player.getMainHandItem().getItem() instanceof GunItem) {
+            ClientPacketDistributor.sendToServer(ServerboundOpenModifierMenuPacket.INSTANCE);
+            return true;
+        }
+        return false;
     }
 
     private static void handleFireInput(Minecraft minecraft, LocalPlayer player) {
@@ -70,6 +84,8 @@ public final class InputHandler {
             attackHeldLastTick = attackHeld;
             return;
         }
+        // send a pending hotbar swap now so the server starts the draw on this tick
+        ((MultiPlayerGameModeAccessor) minecraft.gameMode).irons_artifice$ensureHasSentCarriedItem();
         ItemStack held = player.getMainHandItem();
         ShotProfile profile = GunplayManager.compose(player, gunItem.getGun(), held);
 
@@ -85,7 +101,7 @@ public final class InputHandler {
     }
 
     private static void tryFire(ShotProfile profile, LocalPlayer player) {
-        if (GunplayManager.tryFire(player, player.getLookAngle())) {
+        if (GunplayManager.tryFire(player, player.getLookAngle()).fired()) {
             ClientPacketDistributor.sendToServer(new ServerboundFireGunPacket(player.getLookAngle()));
             RecoilManager.applyRecoil(profile);
         }

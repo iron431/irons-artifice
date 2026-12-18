@@ -1,5 +1,8 @@
 package io.redspace.irons_artifice.data;
 
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,6 +44,25 @@ public class ShotComponentMap {
 
     public <T> void set(ComponentType<T> type, T value) {
         components.put(type, value);
+    }
+
+    /**
+     * Adds {@code modifier} to the stored {@link Value} for {@code type}, creating it from its default if absent.
+     */
+    public void modifyValue(ComponentType<Value> type, ValueModifier modifier) {
+        getOrCreate(type).addModifier(modifier);
+    }
+
+    /**
+     * Component types are not registered, so lookup by name scans the stored types.
+     */
+    public @Nullable ComponentType<?> findType(Identifier name) {
+        for (ComponentType<?> type : components.keySet()) {
+            if (type.getName().equals(name)) {
+                return type;
+            }
+        }
+        return null;
     }
 
     public boolean has(ComponentType<?> type) {

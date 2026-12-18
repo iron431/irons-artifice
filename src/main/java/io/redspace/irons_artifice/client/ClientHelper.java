@@ -21,7 +21,7 @@ import io.redspace.irons_artifice.network.packets.ClientboundGunAnimationPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunshotSoundPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundLocalSoundPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundMuzzleFlashPacket;
-import io.redspace.irons_artifice.registry.ParticleRegistry;
+import io.redspace.irons_artifice.registry.IronsArtificeParticles;
 import io.redspace.irons_artifice.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -31,8 +31,6 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -107,7 +105,7 @@ public final class ClientHelper {
         float speed = (float) msg.deltaMovement().length();
         Vec3 reflected = Utils.reflect(direction, msg.normal());
         level.addAlwaysVisibleParticle(new ColorTransitionParticleOption(
-                ParticleRegistry.BULLET_IMPACT.get(), 0x862900, 0x0F0600, 0.125f, 0f, 1f, 0.75f, 0.35f, 0.35f, 0
+                IronsArtificeParticles.BULLET_IMPACT.get(), 0x862900, 0x0F0600, 0.125f, 0f, 1f, 0.75f, 0.35f, 0.35f, 0
         ), true, pos.x, pos.y, pos.z, direction.x, direction.y, direction.z);
         BlockPos impactedBlock = BlockPos.containing(pos.add(direction.scale(0.1)));
         BlockState blockState = level.getBlockState(impactedBlock);
@@ -116,37 +114,20 @@ public final class ClientHelper {
         for (int i = 0; i < particleCount; i++) {
             Vec3 motion = new Vec3(level.getRandom().nextFloat() * 2 - 1, level.getRandom().nextFloat() * 2 - 1, level.getRandom().nextFloat() * 2 - 1).subtract(direction.scale(0.25)).normalize();
             motion = motion.scale(particleSpeed);
-            level.addParticle(new BlockParticleOption(ParticleRegistry.BLOCK_IMPACT.get(), blockState), pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
+            level.addParticle(new BlockParticleOption(IronsArtificeParticles.BLOCK_IMPACT.get(), blockState), pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
             motion = motion.scale(0.25);
-            level.addParticle(new BlockParticleOption(ParticleRegistry.BLOCK_DUST.get(), blockState), pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
+            level.addParticle(new BlockParticleOption(IronsArtificeParticles.BLOCK_DUST.get(), blockState), pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
         }
         for (int i = 0; i < particleCount; i++) {
             Vec3 motion = new Vec3(level.getRandom().nextFloat() * 2 - 1, level.getRandom().nextFloat() * 2 - 1, level.getRandom().nextFloat() * 2 - 1)
                     .add(reflected.scale(3)).normalize();
             motion = motion.scale(particleSpeed * 2);
-            level.addParticle(new BlockParticleOption(ParticleRegistry.BLOCK_IMPACT.get(), blockState), pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
+            level.addParticle(new BlockParticleOption(IronsArtificeParticles.BLOCK_IMPACT.get(), blockState), pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
         }
     }
 
     public static void handleMuzzleFlash(ClientboundMuzzleFlashPacket msg) {
-        ClientLevel level = Minecraft.getInstance().level;
-        Player player = Minecraft.getInstance().player;
-        if (level == null || player == null) {
-            return;
-        }
-        Vec3 offset = msg.offset();
-        Vec3 pos = msg.position().add(offset);
-        Vec3 random = new Vec3(level.getRandom().nextDouble() - 0.5, level.getRandom().nextDouble() - 0.5, level.getRandom().nextDouble() - 0.5).scale(2).scale(0.02);
-        Vec3 motion = msg.entityMotion().scale(0.5).add(random);
-        if (level.isFluidAtPosition(BlockPos.containing(pos), s -> s.is(FluidTags.WATER))) {
-            //bubbles
-            for (int i = 0; i < 40; i++) {
-                random = new Vec3(level.getRandom().nextDouble() - 0.5, level.getRandom().nextDouble() - 0.5, level.getRandom().nextDouble() - 0.5).scale(2).scale(1.75);
-                level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE, false, pos.x, pos.y, pos.z, random.x, random.y, random.z);
-            }
-        } else {
-            level.addAlwaysVisibleParticle(msg.particle(), true, pos.x, pos.y, pos.z, motion.x, motion.y, motion.z);
-        }
+        MuzzleFlashEmitter.enqueue(msg);
     }
 
     public static void handleGunAnimationPacket(ClientboundGunAnimationPacket msg) {

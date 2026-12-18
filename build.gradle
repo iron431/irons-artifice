@@ -47,6 +47,10 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+java {
+    withSourcesJar()
+}
+
 neoForge {
     version = project.neo_version
     runs {
@@ -71,6 +75,8 @@ neoForge {
         gameTestServer {
             type = "gameTestServer"
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument '--report'
+            programArgument file('build/gametest-report.xml').getAbsolutePath()
         }
 
         data {
@@ -97,7 +103,7 @@ configurations {
 
 dependencies {
     implementation "com.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
-//    implementation "io.redspace:irons_lib:${irons_lib_version}"
+    implementation "io.redspace:irons_lib:${irons_lib_version}"
     runtimeOnly "curse.maven:jei-238222:8548511"
 
 //    implementation "curse.maven:ftb-teams-forge-404468:8074003"
@@ -185,10 +191,8 @@ ${latestChangesContent}
         projectId = projectModrinth
         minecraftVersions.add(minecraft_version)
         environment = CLIENT_AND_SERVER
-        requires {
-            id = "8BmcQJ2H"
-            slug = "geckolib"
-        }
+        requires("geckolib")
+        requires("irons-lib")
     }
 
 }

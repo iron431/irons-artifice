@@ -24,6 +24,11 @@
       "irons_artifice:gunshot_far_echo"
     ]
   },
+  "entity.bullet.echo.generic_pistol": {
+    "sounds": [
+      "irons_artifice:gunshot_echo_bassy"
+    ]
+  },
   "entity.bullet.echo.muzzleloader": {
     "sounds": [
       "irons_artifice:muzzleloader_shot_echo"
@@ -203,6 +208,28 @@
       "irons_artifice:lightning_shoot_accent_1",
       "irons_artifice:lightning_shoot_accent_2",
       "irons_artifice:lightning_shoot_accent_3"
+    ]
+  },
+  "modifier.frozen_jacket.shoot": {
+    "sounds": [
+      "irons_artifice:icefreeze_01",
+      "irons_artifice:icefreeze_02",
+      "irons_artifice:icefreeze_03"
+    ]
+  },
+  "item.bullet_box.insert": {
+    "sounds": [
+      "irons_artifice:bullet_box_insert"
+    ]
+  },
+  "item.bullet_box.extract": {
+    "sounds": [
+      "irons_artifice:bullet_box_extract"
+    ]
+  },
+  "modifier.soulfire_coin.hit": {
+    "sounds": [
+      "irons_artifice:soulfire_coin_hit"
     ]
   }
 }

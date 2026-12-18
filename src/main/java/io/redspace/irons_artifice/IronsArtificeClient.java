@@ -1,14 +1,18 @@
 package io.redspace.irons_artifice;
 
+import io.redspace.irons_artifice.client.BayonetAnimations;
 import io.redspace.irons_artifice.client.ClientHelper;
 import io.redspace.irons_artifice.client.Keybinds;
 import io.redspace.irons_artifice.client.entity.ChainEntityRenderer;
 import io.redspace.irons_artifice.client.entity.GunslingerRenderer;
+import io.redspace.irons_artifice.client.entity.SoulfireCoinRenderer;
 import io.redspace.irons_artifice.client.entity.illificer.IllificerRenderer;
+import io.redspace.irons_artifice.client.gui.ClientBulletContainerItemTooltip;
 import io.redspace.irons_artifice.client.gui.GunPreviewRenderState;
 import io.redspace.irons_artifice.client.gui.GunPreviewRenderer;
 import io.redspace.irons_artifice.client.gun.AttachmentGeoRenderer;
 import io.redspace.irons_artifice.client.gun.AttachmentRenderableRegistry;
+import io.redspace.irons_artifice.client.gun.FirstPersonArmsModel;
 import io.redspace.irons_artifice.client.gun.GunInHandRenderer;
 import io.redspace.irons_artifice.client.gun.SimpleItemGeoModel;
 import io.redspace.irons_artifice.client.gui.AmmoCountHudOverlay;
@@ -24,17 +28,20 @@ import io.redspace.irons_artifice.client.particle.SplashParticle;
 import io.redspace.irons_artifice.client.gun.GunArmPoses;
 import io.redspace.irons_artifice.client.particle.TintedExplosionParticle;
 import io.redspace.irons_artifice.gun.ArmPoseKind;
+import io.redspace.irons_artifice.item.BulletContainerTooltip;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.menu.GunModifierScreen;
-import io.redspace.irons_artifice.registry.EntityRegistry;
-import io.redspace.irons_artifice.registry.ItemRegistry;
+import io.redspace.irons_artifice.modifier.modifiers.BayonetAttachmentModifier;
+import io.redspace.irons_artifice.registry.IronsArtificeEntities;
+import io.redspace.irons_artifice.registry.IronsArtificeParticles;
 import io.redspace.irons_artifice.registry.MenuRegistry;
-import io.redspace.irons_artifice.registry.ParticleRegistry;
 import com.geckolib.animatable.client.GeoRenderProvider;
 import com.geckolib.model.DefaultedItemGeoModel;
 import com.geckolib.renderer.GeoItemRenderer;
 import com.google.common.base.Suppliers;
+import io.redspace.ironslib.kinetic_weapon.client.KineticAnimations;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.monster.illager.IllagerModel;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -54,13 +61,13 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -113,10 +120,18 @@ public class IronsArtificeClient {
                         "model/iron_bayonet",
                         "empty"))
         );
+        AttachmentRenderableRegistry.register(
+                IronsArtifice.id("suppressor"),
+                new AttachmentGeoRenderer(new SimpleItemGeoModel<>(IronsArtifice.MODID,
+                        "suppressor",
+                        "model/suppressor",
+                        "empty"))
+        );
     }
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
+        KineticAnimations.register(BayonetAttachmentModifier.BAYONET_ANIMATION, BayonetAnimations.INSTANCE);
     }
 
     @SubscribeEvent
@@ -126,10 +141,24 @@ public class IronsArtificeClient {
 
     @SubscribeEvent
     static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EntityRegistry.BULLET.get(), NoopRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.CHAIN.get(), ChainEntityRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.GUNSLINGER.get(), GunslingerRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.ILLIFICER.get(), IllificerRenderer::new);
+        event.registerEntityRenderer(IronsArtificeEntities.BULLET.get(), NoopRenderer::new);
+        event.registerEntityRenderer(IronsArtificeEntities.CHAIN.get(), ChainEntityRenderer::new);
+        event.registerEntityRenderer(IronsArtificeEntities.SOUL.get(), SoulfireCoinRenderer::new);
+        event.registerEntityRenderer(IronsArtificeEntities.GUNSLINGER.get(), GunslingerRenderer::new);
+        event.registerEntityRenderer(IronsArtificeEntities.ILLIFICER.get(), IllificerRenderer::new);
+    }
+
+    @SubscribeEvent
+    static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(FirstPersonArmsModel.WIDE_LAYER, () -> FirstPersonArmsModel.createLayer(false));
+        event.registerLayerDefinition(FirstPersonArmsModel.SLIM_LAYER, () -> FirstPersonArmsModel.createLayer(true));
+        event.registerLayerDefinition(IllificerRenderer.LAYER, IllagerModel::createBodyLayer);
+        event.registerLayerDefinition(GunslingerRenderer.LAYER, IllagerModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    static void bakeFirstPersonArms(EntityRenderersEvent.AddLayers event) {
+        FirstPersonArmsModel.bake(event.getEntityModels());
     }
 
     @SubscribeEvent
@@ -140,18 +169,24 @@ public class IronsArtificeClient {
 
     @SubscribeEvent
     static void registerParticleProviders(RegisterParticleProvidersEvent event) {
-        event.registerSpecial(ParticleRegistry.BLOCK_IMPACT.get(), new ImpactBlockParticle.Provider());
-        event.registerSpriteSet(ParticleRegistry.BLOCK_DUST.get(), BlockDustParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.BULLET_TRAIL.get(), BulletTrailParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.BULLET_IMPACT.get(), BulletImpactParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.MUZZLE_FLASH_LARGE.get(), MuzzleFlashParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.MUZZLE_FLASH_TRIANGLE.get(), MuzzleFlashParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.MUZZLE_FLASH_SMALL_STAR.get(), MuzzleFlashParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.FAIRY_DUST.get(), FairyDustParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.LIGHTNING_TRAIL.get(), LightningTrailEmitterParticle.Provider::new);
-        event.registerSpriteSet(ParticleRegistry.EXPLOSION_96.get(), TintedExplosionParticle.Provider::new);
+        event.registerSpecial(IronsArtificeParticles.BLOCK_IMPACT.get(), new ImpactBlockParticle.Provider());
+        event.registerSpriteSet(IronsArtificeParticles.BLOCK_DUST.get(), BlockDustParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.BULLET_TRAIL.get(), BulletTrailParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.BULLET_IMPACT.get(), BulletImpactParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.MUZZLE_FLASH_LARGE.get(), MuzzleFlashParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.MUZZLE_FLASH_TRIANGLE.get(), MuzzleFlashParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.MUZZLE_FLASH_SMALL_STAR.get(), MuzzleFlashParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.MUZZLE_FLASH_SMALL_CROSS.get(), MuzzleFlashParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.FAIRY_DUST.get(), FairyDustParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.LIGHTNING_TRAIL.get(), LightningTrailEmitterParticle.Provider::new);
+        event.registerSpriteSet(IronsArtificeParticles.EXPLOSION_96.get(), TintedExplosionParticle.Provider::new);
 
-        event.registerSpecial(ParticleRegistry.SPLASH.get(), new SplashParticle.Provider());
+        event.registerSpecial(IronsArtificeParticles.SPLASH.get(), new SplashParticle.Provider());
+    }
+
+    @SubscribeEvent
+    public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event) {
+        event.register(BulletContainerTooltip.class, tooltip -> new ClientBulletContainerItemTooltip(tooltip.contents()));
     }
 
     @SubscribeEvent
@@ -181,7 +216,7 @@ public class IronsArtificeClient {
         }
     }
 
-    private static IClientItemExtensions armPoseExtension(HumanoidModel.ArmPose pose) {
+    public static IClientItemExtensions armPoseExtension(HumanoidModel.ArmPose pose) {
         return new IClientItemExtensions() {
             @Override
             public HumanoidModel.ArmPose getArmPose(LivingEntity entityLiving, InteractionHand hand, ItemStack itemStack) {
@@ -192,8 +227,8 @@ public class IronsArtificeClient {
 
     private static List<GunItem> guns() {
         List<GunItem> guns = new ArrayList<>();
-        for (DeferredHolder<Item, ? extends Item> holder : ItemRegistry.ITEMS.getEntries()) {
-            if (holder.get() instanceof GunItem gunItem) {
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof GunItem gunItem) {
                 guns.add(gunItem);
             }
         }

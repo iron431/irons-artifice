@@ -1,13 +1,18 @@
 package io.redspace.irons_artifice.events;
 
 import com.geckolib.animatable.GeoItem;
+import io.redspace.irons_artifice.api.GunAnimations;
 import io.redspace.irons_artifice.config.ServerConfig;
 import io.redspace.irons_artifice.data.ReloadResult;
 import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.entity.DrownedPirateHelper;
+import io.redspace.irons_artifice.item.BulletContainerContents;
+import io.redspace.irons_artifice.item.BulletContainerItem;
+import io.redspace.irons_artifice.item.DrawTimeState;
 import io.redspace.irons_artifice.item.FireDelayState;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.item.GunplayManager;
+import io.redspace.irons_artifice.item.PendingShot;
 import io.redspace.irons_artifice.item.ReloadState;
 import io.redspace.irons_artifice.network.packets.ClientboundEquipSoundPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunAnimationPacket;
@@ -16,23 +21,30 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.UUID;
 
 @EventBusSubscriber
 public class ServerEvents {
@@ -57,14 +69,18 @@ public class ServerEvents {
         if (!(event.getEntity() instanceof LivingEntity living)) {
             return;
         }
+        DrawTimeState.tick(living);
         // fixme: mainhand only
         ItemStack itemStack = living.getMainHandItem();
         if (!(itemStack.getItem() instanceof GunItem gunItem)) {
             return;
         }
         var level = living.level();
-        if (FireDelayState.isActive(itemStack)) {
-            FireDelayState.tick(itemStack, gunItem, level, living);
+        if (FireDelayState.get(living).duration() > 0) {
+            FireDelayState.tick(living, gunItem, level);
+        }
+        if (!level.isClientSide() && !PendingShot.get(living).isEmpty() && GunplayManager.ticksUntilFireable(living) == 0) {
+            GunplayManager.flushPendingShot(living);
         }
         // let reload ticking (and sfx handling) be server authoritative
         if (GunItem.isReloading(itemStack)) {
@@ -88,6 +104,34 @@ public class ServerEvents {
     }
 
     @SubscribeEvent
+    public static void onBulletPickup(ItemEntityPickupEvent.Pre event) {
+        if (event.canPickup().isFalse()) {
+            return;
+        }
+        ItemEntity itemEntity = event.getItemEntity();
+        ItemStack bullets = itemEntity.getItem();
+        Player player = event.getPlayer();
+        UUID target = itemEntity.getTarget();
+        boolean claimable = target == null || target.equals(player.getUUID());
+        if (itemEntity.hasPickUpDelay() || !claimable || !BulletContainerContents.accepts(bullets)) {
+            return;
+        }
+        ItemStack original = bullets.copy();
+        int moved = BulletContainerItem.storeInPouches(player.getInventory(), bullets);
+        if (moved <= 0) {
+            return;
+        }
+        player.awardStat(Stats.ITEM_PICKED_UP.get(original.getItem()), moved);
+        if (bullets.isEmpty()) {
+            event.setCanPickup(TriState.FALSE);
+            EventHooks.fireItemPickupPost(itemEntity, player, original);
+            player.take(itemEntity, moved);
+            itemEntity.discard();
+            player.onItemPickup(itemEntity);
+        }
+    }
+
+    @SubscribeEvent
     public static void onOffhandItemUse(PlayerInteractEvent.RightClickItem event) {
         if (event.getHand() != InteractionHand.OFF_HAND) {
             return;
@@ -101,6 +145,9 @@ public class ServerEvents {
     @SubscribeEvent
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
         var entity = event.getEntity();
+        if (event.getSlot().equals(EquipmentSlot.MAINHAND)) {
+            PendingShot.clear(entity);
+        }
         var equippedStack = event.getTo();
         var fromStack = event.getFrom();
         if (entity.level() instanceof ServerLevel serverLevel &&
@@ -118,7 +165,7 @@ public class ServerEvents {
     private static void performEquipEffects(ServerLevel serverLevel, GunItem gunItem, LivingEntity entity, ItemStack equippedStack) {
         ClientboundGunAnimationPacket packet = new ClientboundGunAnimationPacket(entity.getId(), GeoItem.getOrAssignId(equippedStack, serverLevel),
                 equippedStack == entity.getMainHandItem() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND,
-                "equip", 1.0, 0);
+                GunAnimations.EQUIP, GunplayManager.compose(entity, gunItem.getGun(), equippedStack).equipAnimationSpeed(), 0);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, packet);
         if (gunItem.getGun().equipSound() != null && entity instanceof ServerPlayer serverPlayer) {
             PacketDistributor.sendToPlayer(serverPlayer, new ClientboundEquipSoundPacket(SoundSource.PLAYERS, gunItem));

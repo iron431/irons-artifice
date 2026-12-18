@@ -36,7 +36,7 @@ public record ServerboundFireGunPacket(Vec3 direction)
 
     public static void handle(ServerboundFireGunPacket payload, IPayloadContext context) {
         if (context.player() instanceof ServerPlayer serverPlayer) {
-            GunplayManager.tryFire(serverPlayer, payload.direction());
+            GunplayManager.fireOrHold(serverPlayer, payload.direction());
         }
     }
 }

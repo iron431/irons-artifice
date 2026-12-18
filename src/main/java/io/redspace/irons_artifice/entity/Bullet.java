@@ -2,6 +2,7 @@ package io.redspace.irons_artifice.entity;
 
 import io.redspace.irons_artifice.IronsArtifice;
 import io.redspace.irons_artifice.advancement.ShotRecord;
+import io.redspace.irons_artifice.api.BulletImpactEvent;
 import io.redspace.irons_artifice.damage.DamageSources;
 import io.redspace.irons_artifice.data.ParticleStack;
 import io.redspace.irons_artifice.data.ShotComponentMap;
@@ -46,6 +47,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -83,7 +85,7 @@ public class Bullet extends Projectile {
         super(type, level);
     }
 
-    enum HitState {
+    public enum HitState {
         CONTINUE,
         STOP,
         DISCARD;
@@ -115,6 +117,10 @@ public class Bullet extends Projectile {
         piercedEntities.add(entity.getId());
     }
 
+    public void clearPierced() {
+        piercedEntities.clear();
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_GRAVITY, 0.05f);
@@ -125,7 +131,10 @@ public class Bullet extends Projectile {
 
     @Override
     protected boolean canHitEntity(@NonNull Entity entity) {
-        return super.canHitEntity(entity) && !piercedEntities.contains(entity.getId()) && Utils.canHarm(getOwner(), entity);
+        boolean reachable = entity.is(IronsArtificeTags.BULLET_TARGETS)
+                ? entity.isAlive() && !entity.isInvulnerable()
+                : super.canHitEntity(entity);
+        return reachable && !piercedEntities.contains(entity.getId()) && Utils.canHarm(getOwner(), entity);
     }
 
     public float resolveDamage() {
@@ -334,22 +343,27 @@ public class Bullet extends Projectile {
         // setup default hit state
         hitState = HitState.DISCARD;
         brokeBlocksThisTick = false;
+        BulletImpactEvent impact = NeoForge.EVENT_BUS.post(new BulletImpactEvent(this, hitResult, hitState));
+        hitState = impact.getHitState();
+        if (impact.isCanceled()) {
+            return;
+        }
         super.onHit(hitResult);
         if (level() instanceof ServerLevel serverLevel) {
             HitEntityAccumulator accumulator = new HitEntityAccumulator();
             if (hitResult instanceof EntityHitResult entityHit) {
                 accumulator.add(entityHit.getEntity());
             }
-            for (OnHitEffect effect : profile.get(ShotComponents.ON_HIT).all()) {
+            for (OnHitEffect effect : profile.peek(ShotComponents.ON_HIT).all()) {
                 effect.onHit(serverLevel, this, hitResult, accumulator);
             }
-            var postHitEffects = profile.get(ShotComponents.POST_HIT_EFFECTS).all();
+            var postHitEffects = profile.peek(ShotComponents.POST_HIT_EFFECTS).all();
             for (Entity entity : accumulator.all()) {
                 for (PostHitEffect effect : postHitEffects) {
                     effect.postHit(serverLevel, this, hitResult, entity);
                 }
             }
-            profile.get(ShotComponents.IMPACT_SOUND).playImpactSound(serverLevel, hitResult.getLocation(), hitResult.getType() == HitResult.Type.ENTITY);
+            profile.peek(ShotComponents.IMPACT_SOUND).playImpactSound(serverLevel, hitResult.getLocation(), hitResult.getType() == HitResult.Type.ENTITY);
         }
         if (brokeBlocksThisTick) {
             if (piercingRemaining > 0) {
@@ -423,7 +437,7 @@ public class Bullet extends Projectile {
             Vec3 v = getDeltaMovement();
             living.knockback(knockback, -v.x, -v.z);
         }
-        if (piercingRemaining > 0) {
+        if (piercingRemaining > 0 && hitState != HitState.STOP) {
             this.hitState = HitState.CONTINUE;
             piercingRemaining--;
         }
@@ -445,7 +459,7 @@ public class Bullet extends Projectile {
         var state = level().getBlockState(pos);
         if (!(level() instanceof ServerLevel serverLevel)
                 || state.is(IronsArtificeTags.NEVER_BREAK)
-                || !profile.get(ShotComponents.BREAKS_BLOCKS) && !state.is(IronsArtificeTags.ALWAYS_BREAK)) {
+                || !profile.peek(ShotComponents.BREAKS_BLOCKS) && !state.is(IronsArtificeTags.ALWAYS_BREAK)) {
             return false;
         }
 
@@ -495,7 +509,7 @@ public class Bullet extends Projectile {
     }
 
     private void emitTrail(ServerLevel level, Vec3 from, Vec3 to) {
-        ParticleStack particles = profile.get(ShotComponents.PARTICLE_TRAIL);
+        ParticleStack particles = profile.peek(ShotComponents.PARTICLE_TRAIL);
         if (particles == null) {
             return;
         }

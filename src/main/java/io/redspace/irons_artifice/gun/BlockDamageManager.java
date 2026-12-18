@@ -1,6 +1,7 @@
 package io.redspace.irons_artifice.gun;
 
 import io.redspace.irons_artifice.IronsArtifice;
+import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.entity.Bullet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -88,19 +89,25 @@ public class BlockDamageManager {
             // with explosive bullets, we want an entity to affect multiple, so use no-op id
             // id is saved and reused, so we good
             id = bullet.getRandom().nextInt(Integer.MAX_VALUE);
+            if (!bullet.getProfile().components().has(ShotComponents.BREAKS_BLOCKS) && blockMaxHealth > 1) {
+                // prevent always-breakables from being one tapped by a non-breaking bullet
+                // mainly a hack to prevent glass from being constantly obliterated. does not affect insta-breakables (pots), which have block health = 0
+                damage = Math.min(damage, blockMaxHealth - 1);
+            }
         }
         float lastProgress = 1 - blockCurrentHealth / blockMaxHealth;
         blockCurrentHealth -= damage;
         IronsArtifice.LOGGER.debug("Dealing {} damage ({}/{}) to {} at {}", damage, blockCurrentHealth, blockMaxHealth, state.getBlock(), pos);
         float destroyProgress = 1 - blockCurrentHealth / blockMaxHealth;
         if (destroyProgress >= 1) {
+            level.destroyBlockProgress(id, pos, -1);
+            manager.remove(pos);
             if (!(bullet.getOwner() instanceof Player player) || !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled()) {
                 level.destroyBlock(pos, false);
                 level.levelEvent(null, LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
+                return true;
             }
-            level.destroyBlockProgress(id, pos, -1);
-            manager.remove(pos);
-            return true;
+            return false;
         } else {
             manager.put(pos, new BlockHealth(blockCurrentHealth, blockMaxHealth, level.getGameTime(), id));
             int stage = (int) (destroyProgress * 10);
