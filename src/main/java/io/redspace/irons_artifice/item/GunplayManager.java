@@ -12,7 +12,6 @@ import io.redspace.irons_artifice.client.ClientHelper;
 import io.redspace.irons_artifice.config.GunConfig;
 import io.redspace.irons_artifice.data.MuzzleFlashSettings;
 import io.redspace.irons_artifice.data.MuzzleFlashType;
-import io.redspace.irons_artifice.data.ParticleBurst;
 import io.redspace.irons_artifice.data.RecoilState;
 import io.redspace.irons_artifice.data.ReloadResult;
 import io.redspace.irons_artifice.data.ShotComponentMap;
@@ -25,7 +24,6 @@ import io.redspace.irons_artifice.menu.GunContainer;
 import io.redspace.irons_artifice.modifier.ModifierItem;
 import io.redspace.irons_artifice.modifier.OnShotEffect;
 import io.redspace.irons_artifice.network.packets.ClientboundCancelGunAnimationPacket;
-import io.redspace.irons_artifice.network.packets.ClientboundEjectionPortPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunAnimationPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundMuzzleFlashPacket;
 import io.redspace.irons_artifice.network.packets.MuzzleFlashVisuals;
@@ -256,7 +254,6 @@ public final class GunplayManager {
             level.addFreshEntity(bullet);
         }
         spawnMuzzleFlash(level, shooter, direction, profile);
-        spawnEjectionPortParticles(shooter, profile);
         NeoForge.EVENT_BUS.post(new GunShootEvent.Post(shooter, profile));
     }
 
@@ -282,13 +279,6 @@ public final class GunplayManager {
                 muzzleOffset,
                 backupPos
         ));
-    }
-
-    private static void spawnEjectionPortParticles(LivingEntity shooter, ShotProfile profile) {
-        List<ParticleBurst> bursts = profile.peek(ShotComponents.EJECTION_PORT_PARTICLES).bursts();
-        if (!bursts.isEmpty()) {
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(shooter, new ClientboundEjectionPortPacket(bursts, shooter.getId()));
-        }
     }
 
     public static float getSpreadForEntity(ShotProfile shotProfile, Entity entity) {

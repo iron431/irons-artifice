@@ -16,7 +16,7 @@ public final class GunBones {
     public static final String RIGHT_ARM = "right_arm";
     public static final String LEFT_ARM = "left_arm";
     /**
-     * Particles leave along this bone's local +X, the gun's right while the bone is unrotated.
+     * Casings leave along this bone's local +X, the gun's right while the bone is unrotated.
      */
     public static final String EJECTION_PORT = "ejection_port";
     public static final String SOCKET_MUZZLE = "attachment_muzzle";

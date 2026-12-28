@@ -1,11 +1,7 @@
 package io.redspace.irons_artifice.data;
 
-import io.redspace.irons_artifice.network.packets.ClientboundLocalSoundPacket;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -44,15 +40,10 @@ public class FireCycleCueStack {
      *
      * @return the next cue index to fire
      */
-    public int playDueCues(Entity owner, Vec3 pos, SoundSource source, float percent, int cueIndex, float pitchMultiplier) {
+    public int playDueCues(LivingEntity shooter, float percent, int cueIndex, float pitchMultiplier) {
         while (cueIndex < cues.size() && percent >= cues.get(cueIndex).percent()) {
-            var sound = cues.get(cueIndex).sound();
-            var adjustedSound = new PlayableSound(sound.soundEventHolder(), sound.volume(), sound.minPitch() * pitchMultiplier, sound.maxPitch() * pitchMultiplier);
-            if (!owner.level().isClientSide()) {
-                owner.level().playSound(owner, pos.x, pos.y, pos.z, adjustedSound.soundEventHolder().value(), source, adjustedSound.volume(), adjustedSound.samplePitch(owner.getRandom()));
-                if (owner instanceof ServerPlayer serverPlayer) {
-                    PacketDistributor.sendToPlayer(serverPlayer, new ClientboundLocalSoundPacket(source, adjustedSound));
-                }
+            if (shooter.level() instanceof ServerLevel level) {
+                cues.get(cueIndex).effect().play(level, shooter, pitchMultiplier);
             }
             cueIndex++;
         }

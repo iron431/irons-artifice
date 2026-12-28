@@ -3,7 +3,6 @@ package io.redspace.irons_artifice.item;
 import com.geckolib.GeckoLibConstants;
 import io.redspace.irons_artifice.data.FireCycleCueStack;
 import io.redspace.irons_artifice.registry.DataAttachmentRegistry;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -72,8 +71,7 @@ public record FireDelayState(long gunId, int progress, int duration, int cueInde
         float percent = (float) progress / state.duration;
 
         FireCycleCueStack cues = gun.getGun().fireCycleCues();
-        int nextCue = cues.playDueCues(living, living.position(), SoundSource.PLAYERS, percent,
-                state.cueIndex, state.pitchMultiplier);
+        int nextCue = cues.playDueCues(living, percent, state.cueIndex, state.pitchMultiplier);
 
         if (progress >= state.duration) {
             clear(living);

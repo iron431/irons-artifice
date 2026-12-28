@@ -124,10 +124,6 @@ public interface ShotComponentTemplate extends Supplier<ShotComponentMap> {
             return set(ShotComponents.MUZZLE_FLASH, () -> MuzzleFlashSettings.of(types));
         }
 
-        public Builder ejectionPortParticles(Supplier<EjectionPortParticleStack> factory) {
-            return set(ShotComponents.EJECTION_PORT_PARTICLES, factory);
-        }
-
         /* ************
          * Generic
          * ************/
