@@ -70,8 +70,11 @@ public record FireDelayState(long gunId, int progress, int duration, int cueInde
         int progress = state.progress + 1;
         float percent = (float) progress / state.duration;
 
-        FireCycleCueStack cues = gun.getGun().fireCycleCues();
-        int nextCue = cues.playDueCues(living, percent, state.cueIndex, state.pitchMultiplier);
+        int nextCue = state.cueIndex;
+        if (isActive(living, living.getMainHandItem())) {
+            FireCycleCueStack cues = gun.getGun().fireCycleCues();
+            nextCue = cues.playDueCues(living, percent, state.cueIndex, state.pitchMultiplier);
+        }
 
         if (progress >= state.duration) {
             clear(living);

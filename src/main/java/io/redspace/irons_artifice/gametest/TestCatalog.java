@@ -253,7 +253,9 @@ public final class TestCatalog {
             new PlainTest("zero_draw_time_fires_at_once", BOX_SMALL, 60, DrawTimeTests::zeroDrawTimeFiresAtOnce),
             new PlainTest("mid_draw_shot_not_held", BOX_SMALL, 60, DrawTimeTests::midDrawShotNotHeld),
             new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, DrawTimeTests::shotHeldUntilDrawn),
-            new PlainTest("shot_held_after_swap_from_cycling_gun", BOX_SMALL, 60, DrawTimeTests::shotHeldAfterSwapFromCyclingGun)
+            new PlainTest("shot_held_after_swap_from_cycling_gun", BOX_SMALL, 60, DrawTimeTests::shotHeldAfterSwapFromCyclingGun),
+            new PlainTest("drawn_gun_ignores_another_guns_cycle", BOX_SMALL, 40, FireCycleTests::drawnGunIgnoresAnotherGunsCycle),
+            new PlainTest("cue_at_start_plays_once_per_cycle", BOX_SMALL, 40, FireCycleTests::cueAtStartPlaysOncePerCycle)
     );
 
     private TestCatalog() {
