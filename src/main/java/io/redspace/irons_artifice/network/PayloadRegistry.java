@@ -3,6 +3,7 @@ package io.redspace.irons_artifice.network;
 import io.redspace.irons_artifice.network.packets.ClientboundBulletImpactPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundBulletTrailPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundCancelGunAnimationPacket;
+import io.redspace.irons_artifice.network.packets.ClientboundEjectionPortPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundEquipSoundPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunAnimationPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunshotSoundPacket;
@@ -56,6 +57,11 @@ public final class PayloadRegistry {
                 ClientboundMuzzleFlashPacket.TYPE,
                 ClientboundMuzzleFlashPacket.STREAM_CODEC,
                 ClientboundMuzzleFlashPacket::handle
+        );
+        registrar.playToClient(
+                ClientboundEjectionPortPacket.TYPE,
+                ClientboundEjectionPortPacket.STREAM_CODEC,
+                ClientboundEjectionPortPacket::handle
         );
         registrar.playToClient(
                 ClientboundGunAnimationPacket.TYPE,

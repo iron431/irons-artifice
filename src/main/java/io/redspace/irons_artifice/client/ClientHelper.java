@@ -20,6 +20,7 @@ import io.redspace.irons_artifice.network.packets.ClientboundEquipSoundPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunAnimationPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundGunshotSoundPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundLocalSoundPacket;
+import io.redspace.irons_artifice.network.packets.ClientboundEjectionPortPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundMuzzleFlashPacket;
 import io.redspace.irons_artifice.registry.IronsArtificeParticles;
 import io.redspace.irons_artifice.utils.Utils;
@@ -128,6 +129,10 @@ public final class ClientHelper {
 
     public static void handleMuzzleFlash(ClientboundMuzzleFlashPacket msg) {
         MuzzleFlashEmitter.enqueue(msg);
+    }
+
+    public static void handleEjectionPort(ClientboundEjectionPortPacket msg) {
+        EjectionPortEmitter.enqueue(msg);
     }
 
     public static void handleGunAnimationPacket(ClientboundGunAnimationPacket msg) {

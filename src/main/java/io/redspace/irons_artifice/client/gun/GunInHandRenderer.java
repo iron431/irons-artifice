@@ -12,6 +12,7 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.redspace.irons_artifice.api.GunAnimations;
 import io.redspace.irons_artifice.api.GunBones;
+import io.redspace.irons_artifice.client.EjectionPortEmitter;
 import io.redspace.irons_artifice.client.MuzzleFlashEmitter;
 import io.redspace.irons_artifice.data.HandOccupancy;
 import io.redspace.irons_artifice.data.ShotComponents;
@@ -39,6 +40,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
 
@@ -51,6 +53,7 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
         super.preRenderPass(renderPassInfo, renderTasks);
         handleAttachmentRendering(renderPassInfo, renderTasks);
         handleMuzzleFlashEmission(renderPassInfo);
+        handleEjectionPortEmission(renderPassInfo);
         handleFirstPersonHandRendering(renderPassInfo, renderTasks);
     }
 
@@ -75,6 +78,14 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
     }
 
     protected void handleMuzzleFlashEmission(@NonNull RenderPassInfo<GeoRenderState> renderPassInfo) {
+        emitAtBone(renderPassInfo, GunBones.SOCKET_MUZZLE, MuzzleFlashEmitter::tryEmit);
+    }
+
+    protected void handleEjectionPortEmission(@NonNull RenderPassInfo<GeoRenderState> renderPassInfo) {
+        emitAtBone(renderPassInfo, GunBones.EJECTION_PORT, EjectionPortEmitter::tryEmit);
+    }
+
+    private void emitAtBone(RenderPassInfo<GeoRenderState> renderPassInfo, String boneName, BiConsumer<Integer, PoseStack> emitter) {
         if (!isHandPerspective(renderPassInfo.renderState())) {
             return;
         }
@@ -82,9 +93,9 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
         if (ownerId == null) {
             return;
         }
-        renderPassInfo.model().getBone(GunBones.SOCKET_MUZZLE).ifPresent(bone ->
-                renderPassInfo.addPerBoneRender(bone, (pass, muzzleBone, tasks) ->
-                        MuzzleFlashEmitter.tryEmit(ownerId, pass.poseStack())
+        renderPassInfo.model().getBone(boneName).ifPresent(bone ->
+                renderPassInfo.addPerBoneRender(bone, (pass, emittingBone, tasks) ->
+                        emitter.accept(ownerId, pass.poseStack())
                 )
         );
     }

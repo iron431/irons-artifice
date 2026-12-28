@@ -16,6 +16,10 @@ public record ParticleBurst(
     public static final ParticleBurst BUBBLES =
             new ParticleBurst(ParticleTypes.BUBBLE, 40, 1.75f, false);
 
+    public static ParticleBurst casing(ParticleOptions casing) {
+        return new ParticleBurst(casing, 1, 0.5f, false);
+    }
+
     public static final StreamCodec<RegistryFriendlyByteBuf, ParticleBurst> STREAM_CODEC =
             StreamCodec.of(ParticleBurst::encode, ParticleBurst::decode);
 
