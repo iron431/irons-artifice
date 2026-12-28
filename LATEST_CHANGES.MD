@@ -39,6 +39,8 @@
 - `Utils#formatValueModifierDescription(ValueModifier, Component)` is deprecated and always renders as neutral. Pass the `ComponentType`, or use the new overload that takes a `ComponentType.Sentiment`
 - `ValueModifier.Operation` has a new constant, `MULTIPLY_BASE`, between `ADD` and `MULTIPLY_TOTAL`. Exhaustive switches over `Operation` need a case for it
 - `ShotProfile#fireDelayTicks()` now returns at least 1
+- `FireCycleCue#sound` is deprecated. `FireCycleCue` is now a record of `percent` and `effect`. The `FireCycleCue(percent, sound)` constructor still works, and `sound()` returns a silent sound when the effect is not a sound
+  - Record patterns that take a `PlayableSound` no longer compile
 
 #### Additions
 - Added gun attributes, registered in `IronsArtificeAttributes` and carried by every living entity. When an entity composes a shot, its gun attribute modifiers are added to the matching shot component
@@ -53,6 +55,7 @@
 - Added `ComponentType.Sentiment` (`POSITIVE`, `NEUTRAL`, `NEGATIVE`), whether a higher value is better for the shooter. It mirrors `Attribute.Sentiment`, and also sets the linked attribute's tooltip color
 - Added `ValueModifier.Operation.MULTIPLY_BASE`, which multiplies the base plus all `ADD` modifiers, like vanilla's `ADD_MULTIPLIED_BASE`
 - Added `Utils#formatValueModifierDescription(ValueModifier, Component, ComponentType.Sentiment)`
+- Added `FireCycleEffect`, what a `FireCycleCue` does when the fire cycle reaches it. `FireCycleEffect.Sound` plays a sound, and `FireCycleEffect#ejectCasing` ejects a casing particle from the gun model's `ejection_port` bone
 - Added `IronsArtificeItems`, `IronsArtificeEntities`, `IronsArtificeSounds`, `IronsArtificeParticles` and `IronsArtificeAttributes`, the public registry classes
   - `ItemRegistry`, `EntityRegistry`, `SoundRegistry` and `ParticleRegistry` are deprecated. Their fields point to the new registries
 - `CriterionRegistry`, `DataAttachmentRegistry`, `DataComponentRegistry`, `MenuRegistry` and `ExtendedRaiderTypes` are now marked `@ApiStatus.Internal`
