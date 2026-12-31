@@ -54,9 +54,27 @@ public final class BulletTrailTests {
                     helper.assertFalse(later.isEmpty(), "a pellet flew for more than one tick");
                     for (ClientboundBulletTrailPacket trail : later) {
                         helper.assertValueEqual(trail.shooterId(), OptionalInt.empty(), "shooter of a later segment");
-                        helper.assertTrue(watcher.trails.stream().anyMatch(previous -> previous.to().equals(trail.from())),
-                                "a later segment starts where the one before it ended");
+                        helper.assertTrue(watcher.trails.stream().anyMatch(previous -> previous.bulletId() == trail.bulletId()
+                                        && !previous.ends() && previous.to().equals(trail.from())),
+                                "a later segment continues one that did not end the tracer");
                     }
+                    helper.assertValueEqual(watcher.trails.stream().filter(ClientboundBulletTrailPacket::ends).count(), (long) pellets,
+                            "segments that end a tracer");
+                })
+                .thenSucceed();
+    }
+
+    static void ricochetEndsTracer(GameTestHelper helper) {
+        LivingEntity shooter = TestFixtures.firingShooter(helper, SHOOTER,
+                TestFixtures.gunWith(IronsArtificeItems.MUSKET.get(), 1, IronsArtificeItems.TRICK_BULLET_MODIFIER.get()));
+        TrailWatcher watcher = new TrailWatcher(helper);
+        helper.assertValueEqual(GunplayManager.tryFire(shooter, TestFixtures.FORWARD), FireOutcome.FIRED, "loaded gun fires");
+        helper.startSequence()
+                .thenExecuteAfter(FLIGHT_TICKS, () -> {
+                    watcher.leave();
+                    helper.assertTrue(watcher.trails.stream().anyMatch(before -> before.ends()
+                                    && watcher.trails.stream().anyMatch(after -> after.from().equals(before.to()))),
+                            "the segment before a ricochet ends the tracer");
                 })
                 .thenSucceed();
     }

@@ -303,7 +303,8 @@ public class Bullet extends Projectile {
         }
 
         if (level() instanceof ServerLevel serverLevel) {
-            emitTrail(serverLevel, position, destination);
+            boolean ends = isRemoved() || !getDeltaMovement().equals(delta);
+            emitTrail(serverLevel, position, destination, ends);
         }
 
         this.setDeltaMovement(getDeltaMovement().scale(getDrag()));
@@ -501,7 +502,7 @@ public class Bullet extends Projectile {
         return this.entityData.get(DATA_UNDERWATER_DRAG);
     }
 
-    private void emitTrail(ServerLevel level, Vec3 from, Vec3 to) {
+    private void emitTrail(ServerLevel level, Vec3 from, Vec3 to, boolean ends) {
         ParticleStack particles = profile.peek(ShotComponents.PARTICLE_TRAIL);
         if (particles == null) {
             return;
@@ -511,12 +512,11 @@ public class Bullet extends Projectile {
         if (level.isFluidAtPosition(BlockPos.containing(from), s -> s.is(FluidTags.WATER))) {
             accents.add(new ParticleStack.ParticleAccent(ParticleTypes.BUBBLE, 1.0));
         }
-        int steps = (int) Math.round(from.distanceTo(to) * TRAIL_DENSITY);
-        if (steps <= 0 || palette.isEmpty()) {
+        if (palette.isEmpty()) {
             return;
         }
         OptionalInt shooterId = tickCount == 1 ? muzzleShooterId : OptionalInt.empty();
-        ClientboundBulletTrailPacket payload = new ClientboundBulletTrailPacket(from, to, palette, accents, shooterId);
+        ClientboundBulletTrailPacket payload = new ClientboundBulletTrailPacket(getId(), from, to, palette, accents, shooterId, ends);
         if (this.isRemoved()) {
             PacketDistributor.sendToPlayersTrackingChunk(level, this.chunkPosition(), payload);
         } else {

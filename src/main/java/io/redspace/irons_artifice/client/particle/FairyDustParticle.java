@@ -59,6 +59,14 @@ public class FairyDustParticle extends SingleQuadParticle {
     }
 
     @Override
+    public void setPos(double x, double y, double z) {
+        this.centerX += x - this.x;
+        this.centerY += y - this.y;
+        this.centerZ += z - this.z;
+        super.setPos(x, y, z);
+    }
+
+    @Override
     public void tick() {
         this.gravity += 0.0005f;
         this.xo = this.x;

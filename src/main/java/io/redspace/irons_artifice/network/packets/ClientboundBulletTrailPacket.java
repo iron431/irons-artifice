@@ -18,10 +18,12 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /**
- * @param shooterId present on the segment that leaves a gun, which clients draw from that gun's muzzle
+ * @param shooterId present on the segment that leaves a gun, whose muzzle clients draw the bullet's trail from
+ * @param ends      whether the bullet stops or turns at {@code to}
  */
-public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOptions> particles,
-                                           List<ParticleStack.ParticleAccent> accents, OptionalInt shooterId)
+public record ClientboundBulletTrailPacket(int bulletId, Vec3 from, Vec3 to, List<ParticleOptions> particles,
+                                           List<ParticleStack.ParticleAccent> accents, OptionalInt shooterId,
+                                           boolean ends)
         implements CustomPacketPayload {
 
     public static final Type<ClientboundBulletTrailPacket> TYPE =
@@ -31,6 +33,7 @@ public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOpti
             StreamCodec.of(ClientboundBulletTrailPacket::encode, ClientboundBulletTrailPacket::decode);
 
     private static void encode(RegistryFriendlyByteBuf buf, ClientboundBulletTrailPacket msg) {
+        buf.writeVarInt(msg.bulletId);
         buf.writeDouble(msg.from.x);
         buf.writeDouble(msg.from.y);
         buf.writeDouble(msg.from.z);
@@ -47,9 +50,11 @@ public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOpti
             buf.writeDouble(accent.chance());
         }
         ByteBufCodecs.OPTIONAL_VAR_INT.encode(buf, msg.shooterId);
+        buf.writeBoolean(msg.ends);
     }
 
     private static ClientboundBulletTrailPacket decode(RegistryFriendlyByteBuf buf) {
+        int bulletId = buf.readVarInt();
         Vec3 from = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
         Vec3 to = new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble());
         int size = buf.readVarInt();
@@ -66,7 +71,8 @@ public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOpti
             ));
         }
         OptionalInt shooterId = ByteBufCodecs.OPTIONAL_VAR_INT.decode(buf);
-        return new ClientboundBulletTrailPacket(from, to, particles, accents, shooterId);
+        boolean ends = buf.readBoolean();
+        return new ClientboundBulletTrailPacket(bulletId, from, to, particles, accents, shooterId, ends);
     }
 
     @Override

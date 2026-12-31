@@ -78,7 +78,7 @@ public final class GunBoneEmitter {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
             PENDING.values().forEach(effect -> effect.spawn(level, null));
-            BulletTrailEmitter.emitPending(level, LATEST_MUZZLES);
+            BulletTrailEmitter.emitPending(level.getRandom(), LATEST_MUZZLES);
         }
         PENDING.clear();
     }
