@@ -253,7 +253,15 @@ public final class TestCatalog {
             new PlainTest("zero_draw_time_fires_at_once", BOX_SMALL, 60, DrawTimeTests::zeroDrawTimeFiresAtOnce),
             new PlainTest("mid_draw_shot_not_held", BOX_SMALL, 60, DrawTimeTests::midDrawShotNotHeld),
             new PlainTest("shot_held_until_drawn", BOX_SMALL, 60, DrawTimeTests::shotHeldUntilDrawn),
-            new PlainTest("shot_held_after_swap_from_cycling_gun", BOX_SMALL, 60, DrawTimeTests::shotHeldAfterSwapFromCyclingGun)
+            new PlainTest("shot_held_after_swap_from_cycling_gun", BOX_SMALL, 60, DrawTimeTests::shotHeldAfterSwapFromCyclingGun),
+            new PlainTest("same_team_friendly_fire_on_damages_teammate", BOX_SMALL, 20, FriendlyFireTests::sameTeamFriendlyFireOnDamagesTeammate),
+            new PlainTest("same_team_friendly_fire_off_protects_teammate", BOX_SMALL, 20, FriendlyFireTests::sameTeamFriendlyFireOffProtectsTeammate),
+            new PlainTest("same_team_friendly_fire_on_respects_pvp_disabled", BOX_SMALL, 20, FriendlyFireTests::sameTeamFriendlyFireOnRespectsPvpDisabled),
+            new PlainTest("different_teams_can_harm_and_damage", BOX_SMALL, 20, FriendlyFireTests::differentTeamsCanHarmAndDamage),
+            new PlainTest("no_team_can_harm_and_damage", BOX_SMALL, 20, FriendlyFireTests::noTeamCanHarmAndDamage),
+            new PlainTest("cannot_harm_self", BOX_SMALL, 20, FriendlyFireTests::cannotHarmSelf),
+            new PlainTest("tamed_pet_respects_owner_and_team_friendly_fire", BOX_SMALL, 20, FriendlyFireTests::tamedPetRespectsOwnerAndTeamFriendlyFire),
+            new PlainTest("non_player_allies_respect_team_and_faction_rules", BOX_SMALL, 20, FriendlyFireTests::nonPlayerAlliesRespectTeamAndFactionRules)
     );
 
     private TestCatalog() {

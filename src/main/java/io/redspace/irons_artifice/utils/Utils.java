@@ -17,6 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.scores.Team;
 import org.jspecify.annotations.Nullable;
 
 import java.text.DecimalFormat;
@@ -126,23 +127,41 @@ public class Utils {
         if (attacker == null || target == null) {
             return true;
         }
-        if (attacker == target) {
-            return false;
-        }
         if (!target.isAlive()) {
             return false;
         }
-        if (target.isAlliedTo(attacker) || attacker.isAlliedTo(target)) {
+        if (!canHarmDirect(attacker, target)) {
             return false;
         }
-        if (target instanceof OwnableEntity ownableEntity && !canHarm(attacker, ownableEntity.getOwner())) {
-            // warning: recursion. ownership loops can overflow.
-            return false;
-        }
-        if (target instanceof Player player && attacker instanceof Player player1 && !player1.canHarmPlayer(player)) {
-            return false;
+        Entity current = target;
+        for (int depth = 0; depth < 8 && current instanceof OwnableEntity ownableEntity; depth++) {
+            Entity owner = ownableEntity.getOwner();
+            if (owner == null || owner == current) {
+                break;
+            }
+            if (!canHarmDirect(attacker, owner)) {
+                return false;
+            }
+            current = owner;
         }
         return true;
+    }
+
+    private static boolean canHarmDirect(Entity attacker, Entity target) {
+        if (attacker == target) {
+            return false;
+        }
+        if (target instanceof Player targetPlayer && attacker instanceof Player attackerPlayer) {
+            if (!attackerPlayer.canHarmPlayer(targetPlayer) || !targetPlayer.canHarmPlayer(attackerPlayer)) {
+                return false;
+            }
+        }
+        Team attackerTeam = attacker.getTeam();
+        Team targetTeam = target.getTeam();
+        if (attackerTeam != null && attackerTeam.isAlliedTo(targetTeam)) {
+            return attackerTeam.isAllowFriendlyFire();
+        }
+        return !target.isAlliedTo(attacker) && !attacker.isAlliedTo(target);
     }
 
     public static boolean hasLineOfSight(Entity a, Entity b) {
