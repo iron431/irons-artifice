@@ -1,8 +1,6 @@
 package io.redspace.irons_artifice.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import io.redspace.irons_artifice.IronsArtifice;
-import io.redspace.irons_artifice.client.compat.IrisHelper;
 import io.redspace.irons_artifice.network.packets.ClientboundEjectionPortPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -29,11 +27,7 @@ public final class EjectionPortEmitter {
         PENDING.put(packet.entityId(), packet);
     }
 
-    public static void tryEmit(int entityId, PoseStack poseStack) {
-        // The shadow map is drawn from the sun's point of view, so its poses do not map back to the world.
-        if (IrisHelper.isRenderingShadowPass()) {
-            return;
-        }
+    public static void tryEmit(int entityId, BoneWorldPose port) {
         ClientboundEjectionPortPacket packet = PENDING.remove(entityId);
         ClientLevel level = Minecraft.getInstance().level;
         if (packet == null || level == null) {
@@ -43,8 +37,7 @@ public final class EjectionPortEmitter {
         if (shooter == null) {
             return;
         }
-        BoneWorldPose port = new BoneWorldPose(poseStack);
-        Vec3 pos = port.position();
+        Vec3 pos = port.position(0f, 0f, 0f);
         Vec3 shooterMotion = shooter.position().subtract(shooter.oldPosition());
         Vec3 motion = port.direction(1f, 0f, 0f)
                 .offsetRandom(level.getRandom(), SCATTER)

@@ -6,6 +6,7 @@
     "AbstractClientPlayerMixin",
     "AbstractContainerScreenMixin",
     "DrownedModelMixin",
+    "GameRendererAccessor",
     "GuiCrosshairMixin",
     "ItemInHandRendererMixin",
     "MinecraftMixin",

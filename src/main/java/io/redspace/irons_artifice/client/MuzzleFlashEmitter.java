@@ -1,8 +1,6 @@
 package io.redspace.irons_artifice.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import io.redspace.irons_artifice.IronsArtifice;
-import io.redspace.irons_artifice.client.compat.IrisHelper;
 import io.redspace.irons_artifice.data.ParticleBurst;
 import io.redspace.irons_artifice.network.packets.ClientboundMuzzleFlashPacket;
 import io.redspace.irons_artifice.network.packets.MuzzleFlashVisuals;
@@ -31,11 +29,7 @@ public final class MuzzleFlashEmitter {
         PENDING.put(packet.entityId(), packet);
     }
 
-    public static void tryEmit(int entityId, PoseStack poseStack) {
-        // The shadow map is drawn from the sun's point of view, so its poses do not map back to the world.
-        if (IrisHelper.isRenderingShadowPass()) {
-            return;
-        }
+    public static void tryEmit(int entityId, BoneWorldPose muzzle) {
         ClientboundMuzzleFlashPacket packet = PENDING.remove(entityId);
         if (packet == null) {
             return;
@@ -44,7 +38,7 @@ public final class MuzzleFlashEmitter {
         if (level == null) {
             return;
         }
-        spawn(level, packet, worldPosFromBone(poseStack, packet.extraForwardOffset()));
+        spawn(level, packet, muzzle.position(0f, 0f, -packet.extraForwardOffset()));
     }
 
     @SubscribeEvent
@@ -59,11 +53,6 @@ public final class MuzzleFlashEmitter {
             spawn(level, packet, packet.backupPos());
             iterator.remove();
         }
-    }
-
-    private static Vec3 worldPosFromBone(PoseStack poseStack, float extraForwardOffset) {
-        BoneWorldPose muzzle = new BoneWorldPose(poseStack);
-        return muzzle.position().add(muzzle.direction(0f, 0f, -1f).scale(extraForwardOffset));
     }
 
     private static void spawn(ClientLevel level, ClientboundMuzzleFlashPacket msg, Vec3 pos) {

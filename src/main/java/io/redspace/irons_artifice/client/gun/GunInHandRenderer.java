@@ -12,8 +12,10 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.redspace.irons_artifice.api.GunAnimations;
 import io.redspace.irons_artifice.api.GunBones;
+import io.redspace.irons_artifice.client.BoneWorldPose;
 import io.redspace.irons_artifice.client.EjectionPortEmitter;
 import io.redspace.irons_artifice.client.MuzzleFlashEmitter;
+import io.redspace.irons_artifice.client.compat.IrisHelper;
 import io.redspace.irons_artifice.data.HandOccupancy;
 import io.redspace.irons_artifice.data.ShotComponents;
 import io.redspace.irons_artifice.item.AttachmentMap;
@@ -85,7 +87,7 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
         emitAtBone(renderPassInfo, GunBones.EJECTION_PORT, EjectionPortEmitter::tryEmit);
     }
 
-    private void emitAtBone(RenderPassInfo<GeoRenderState> renderPassInfo, String boneName, BiConsumer<Integer, PoseStack> emitter) {
+    private void emitAtBone(RenderPassInfo<GeoRenderState> renderPassInfo, String boneName, BiConsumer<Integer, BoneWorldPose> emitter) {
         if (!isHandPerspective(renderPassInfo.renderState())) {
             return;
         }
@@ -94,9 +96,12 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
             return;
         }
         renderPassInfo.model().getBone(boneName).ifPresent(bone ->
-                renderPassInfo.addPerBoneRender(bone, (pass, emittingBone, tasks) ->
-                        emitter.accept(ownerId, pass.poseStack())
-                )
+                renderPassInfo.addPerBoneRender(bone, (pass, emittingBone, tasks) -> {
+                    // The shadow map is drawn from the sun's point of view, so its poses do not map back to the world.
+                    if (!IrisHelper.isRenderingShadowPass()) {
+                        emitter.accept(ownerId, new BoneWorldPose(pass.poseStack(), isFirstPersonPerspective(pass.renderState())));
+                    }
+                })
         );
     }
 
