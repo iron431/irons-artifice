@@ -31,6 +31,7 @@
 ### Fixes
 - Fixed stacking Hair Triggers giving some guns an infinite fire rate
 - Fixed muzzle flashes appearing beside the gun in first person while walking or at a field of view other than 70
+- Fixed bullet tracers not starting at the muzzle of the gun, and jumping sideways on short shots
 
 ### API
 #### Soft Breaking Changes

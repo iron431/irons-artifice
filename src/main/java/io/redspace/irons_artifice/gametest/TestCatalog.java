@@ -221,6 +221,8 @@ public final class TestCatalog {
             new PlainTest("fire_refusals", BOX_SMALL, 40, FirePipelineTests::refusals),
             new PlainTest("successful_shot", BOX_SMALL, 40, FirePipelineTests::successfulShot),
             new PlainTest("delay_is_gun_keyed", BOX_SMALL, 40, FirePipelineTests::delayIsGunKeyed),
+            new PlainTest("trail_leaves_muzzle_on_first_tick_only", RANGE_TWO_LANE, 60, BulletTrailTests::trailLeavesMuzzleOnFirstTickOnly),
+            new PlainTest("shot_from_elsewhere_has_no_muzzle", RANGE_TWO_LANE, 60, BulletTrailTests::shotFromElsewhereHasNoMuzzle),
             new PlainTest("early_shot_queues_and_flushes", BOX_SMALL, 60, ShotQueueTests::earlyShotQueuesAndFlushes),
             new PlainTest("early_shot_refused_outside_tolerance", BOX_SMALL, 40, ShotQueueTests::earlyShotRefusedOutsideTolerance),
             new PlainTest("pending_shot_expires", BOX_SMALL, 40, ShotQueueTests::pendingShotExpires),

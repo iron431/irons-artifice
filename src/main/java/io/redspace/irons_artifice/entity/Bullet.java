@@ -57,6 +57,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -72,7 +73,6 @@ public class Bullet extends Projectile {
 
     public static final double BASE_SPEED = 12;
     public static final double TRAIL_DENSITY = 3.0;
-    public static final int TRAIL_COMPENSATION_TICKS = 5;
 
     private final Set<Integer> piercedEntities = new HashSet<>();
     private ShotProfile profile = new ShotProfile(ItemStack.EMPTY, Guns.MUSKET, MagazineContents.EMPTY, new ShotComponentMap());
@@ -80,6 +80,7 @@ public class Bullet extends Projectile {
     private HitState hitState = HitState.CONTINUE;
     private boolean appliedWaterSlowdown;
     private @Nullable ShotRecord shotRecord;
+    private OptionalInt muzzleShooterId = OptionalInt.empty();
 
     public Bullet(EntityType<? extends Bullet> type, Level level) {
         super(type, level);
@@ -111,6 +112,10 @@ public class Bullet extends Projectile {
 
     public void setShotRecord(ShotRecord shotRecord) {
         this.shotRecord = shotRecord;
+    }
+
+    public void startTrailAtMuzzle(LivingEntity shooter) {
+        this.muzzleShooterId = OptionalInt.of(shooter.getId());
     }
 
     public void markPierced(Entity entity) {
@@ -298,19 +303,7 @@ public class Bullet extends Projectile {
         }
 
         if (level() instanceof ServerLevel serverLevel) {
-            Vec3 particleStart = position;
-            Vec3 particleEnd = destination;
-            if (tickCount < TRAIL_COMPENSATION_TICKS) {
-                Vec3 right = particleEnd.subtract(particleStart).cross(new Vec3(0, 1, 0)).normalize();
-                Vec3 offset = new Vec3(0, -0.25, 0).add(right.scale(0.25));
-                particleStart = position.add(offset.lerp(Vec3.ZERO, this.tickCount / (float) TRAIL_COMPENSATION_TICKS));
-                if (tickCount == 1) {
-                    particleStart = particleStart.add(delta.scale(0.1));
-                }
-                particleEnd = destination.add(offset.lerp(Vec3.ZERO, (this.tickCount + 1) / (float) TRAIL_COMPENSATION_TICKS));
-            }
-            particleEnd = particleEnd.add(0, 0, 0);
-            emitTrail(serverLevel, particleStart, particleEnd);
+            emitTrail(serverLevel, position, destination);
         }
 
         this.setDeltaMovement(getDeltaMovement().scale(getDrag()));
@@ -522,7 +515,8 @@ public class Bullet extends Projectile {
         if (steps <= 0 || palette.isEmpty()) {
             return;
         }
-        ClientboundBulletTrailPacket payload = new ClientboundBulletTrailPacket(from, to, palette, accents);
+        OptionalInt shooterId = tickCount == 1 ? muzzleShooterId : OptionalInt.empty();
+        ClientboundBulletTrailPacket payload = new ClientboundBulletTrailPacket(from, to, palette, accents, shooterId);
         if (this.isRemoved()) {
             PacketDistributor.sendToPlayersTrackingChunk(level, this.chunkPosition(), payload);
         } else {

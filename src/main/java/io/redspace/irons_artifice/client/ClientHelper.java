@@ -3,15 +3,11 @@ package io.redspace.irons_artifice.client;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.constant.DataTickets;
 import io.redspace.irons_artifice.client.particle.ColorTransitionParticleOption;
-import io.redspace.irons_artifice.client.particle.FairyDustParticleOption;
-import io.redspace.irons_artifice.client.particle.ITrailParticle;
 import io.redspace.irons_artifice.client.sounds.EquipSoundInstance;
 import io.redspace.irons_artifice.client.sounds.GunShotSoundInstance;
 import io.redspace.irons_artifice.client.sounds.GunShotSoundSettings;
 import io.redspace.irons_artifice.data.HandOccupancy;
-import io.redspace.irons_artifice.data.ParticleStack;
 import io.redspace.irons_artifice.data.PlayableSound;
-import io.redspace.irons_artifice.entity.Bullet;
 import io.redspace.irons_artifice.item.GunItem;
 import io.redspace.irons_artifice.network.packets.ClientboundBulletImpactPacket;
 import io.redspace.irons_artifice.network.packets.ClientboundBulletTrailPacket;
@@ -31,7 +27,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -41,8 +36,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
 
 public final class ClientHelper {
 
@@ -56,44 +49,7 @@ public final class ClientHelper {
     }
 
     public static void handleBulletTrail(ClientboundBulletTrailPacket msg) {
-        ClientLevel level = Minecraft.getInstance().level;
-        List<ParticleOptions> particles = msg.particles();
-        List<ParticleStack.ParticleAccent> accents = msg.accents();
-        if (level == null || particles.isEmpty()) {
-            return;
-        }
-
-        Vec3 from = msg.from();
-        Vec3 to = msg.to();
-        double distance = from.distanceTo(to);
-        int steps = (int) (distance * Bullet.TRAIL_DENSITY);
-        if (steps <= 0) {
-            return;
-        }
-
-        Vec3 dir = to.subtract(from).normalize();
-        float speed = 12 / ((float) Bullet.TRAIL_DENSITY * 15f);
-        for (int i = 0; i < steps; i++) {
-            float f = (i + 1.0F) / steps;
-            Vec3 pos = from.lerp(to, f);
-            ParticleOptions particle = particles.get(i % particles.size());
-            if (particle.getType() instanceof ITrailParticle trailParticle) {
-                particle = trailParticle.applyTrailInterpolation(particle, (1 - f));
-            }
-            if (particle instanceof FairyDustParticleOption fairy) {
-                particle = new FairyDustParticleOption(fairy.getType(), fairy.getPhase(), fairy.getRadius(), dir);
-            }
-            level.addAlwaysVisibleParticle(particle, true,
-                    pos.x, pos.y, pos.z,
-                    dir.x * speed, dir.y * speed, dir.z * speed);
-            for (ParticleStack.ParticleAccent accent : accents) {
-                if (level.getRandom().nextDouble() < accent.chance()) {
-                    level.addAlwaysVisibleParticle(accent.options(), true,
-                            pos.x, pos.y, pos.z,
-                            dir.x * speed, dir.y * speed, dir.z * speed);
-                }
-            }
-        }
+        BulletTrailEmitter.enqueue(msg);
     }
 
     public static void handleBulletImpact(ClientboundBulletImpactPacket msg) {

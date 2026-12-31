@@ -6,6 +6,7 @@ import io.redspace.irons_artifice.data.ParticleStack;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -14,9 +15,13 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 
+/**
+ * @param shooterId present on the segment that leaves a gun, which clients draw from that gun's muzzle
+ */
 public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOptions> particles,
-                                           List<ParticleStack.ParticleAccent> accents)
+                                           List<ParticleStack.ParticleAccent> accents, OptionalInt shooterId)
         implements CustomPacketPayload {
 
     public static final Type<ClientboundBulletTrailPacket> TYPE =
@@ -41,6 +46,7 @@ public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOpti
             ParticleTypes.STREAM_CODEC.encode(buf, accent.options());
             buf.writeDouble(accent.chance());
         }
+        ByteBufCodecs.OPTIONAL_VAR_INT.encode(buf, msg.shooterId);
     }
 
     private static ClientboundBulletTrailPacket decode(RegistryFriendlyByteBuf buf) {
@@ -59,7 +65,8 @@ public record ClientboundBulletTrailPacket(Vec3 from, Vec3 to, List<ParticleOpti
                     buf.readDouble()
             ));
         }
-        return new ClientboundBulletTrailPacket(from, to, particles, accents);
+        OptionalInt shooterId = ByteBufCodecs.OPTIONAL_VAR_INT.decode(buf);
+        return new ClientboundBulletTrailPacket(from, to, particles, accents, shooterId);
     }
 
     @Override

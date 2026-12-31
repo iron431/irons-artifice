@@ -236,6 +236,8 @@ public final class GunplayManager {
         var event = NeoForge.EVENT_BUS.post(new GunShootEvent.Pre(shooter, profile, origin, direction));
         origin = event.getOrigin();
         direction = event.getDirection();
+        // The debug command and event listeners can fire from a point that has nothing to do with the gun.
+        boolean leavesGun = origin.equals(shooter.getEyePosition());
         UUID fireId = UUID.randomUUID();
         boolean fullMagazine = profile.magazineContents().count() == profile.gun().magazineCapacity();
         int projectileCount = Math.max(1, (int) Math.round(profile.value(ShotComponents.PROJECTILE_COUNT)));
@@ -250,6 +252,9 @@ public final class GunplayManager {
             bullet.applyProfile(profile.copy());
             bullet.setShotRecord(ShotRecord.of(fireId, fullMagazine));
             bullet.setPos(origin);
+            if (leavesGun) {
+                bullet.startTrailAtMuzzle(shooter);
+            }
             bullet.shoot(direction.x, direction.y, direction.z, speed, spread);
             level.addFreshEntity(bullet);
         }
@@ -259,9 +264,6 @@ public final class GunplayManager {
 
     private static void spawnMuzzleFlash(ServerLevel level, LivingEntity shooter, Vec3 direction, ShotProfile profile) {
         MuzzleFlashSettings settings = profile.peek(ShotComponents.MUZZLE_FLASH);
-        if (!settings.hasVisuals()) {
-            return;
-        }
         Optional<ParticleOptions> flash = Optional.empty();
         if (!settings.types().isEmpty()) {
             MuzzleFlashType type = settings.pick(level.getRandom());
@@ -271,7 +273,8 @@ public final class GunplayManager {
         float offsetDirection = shooter.getMainArm() == HumanoidArm.LEFT ? -1.0F : 1.0F;
         Vec3 backupPos = shooter.getEyePosition()
                 .add(direction.normalize().scale(1.25 + muzzleOffset))
-                .add(shooter.getForward().cross(new Vec3(0, 1, 0)).scale(0.5 * offsetDirection));
+                .add(shooter.getForward().cross(new Vec3(0, 1, 0)).scale(0.5 * offsetDirection))
+                .add(0, -0.25, 0);
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(shooter, new ClientboundMuzzleFlashPacket(
                 new MuzzleFlashVisuals(flash, List.copyOf(settings.airBursts()), List.copyOf(settings.underwaterBursts())),
                 shooter.getId(),

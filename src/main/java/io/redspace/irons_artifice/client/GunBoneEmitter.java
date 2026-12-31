@@ -16,6 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
@@ -26,6 +27,8 @@ public final class GunBoneEmitter {
     private static final double EJECTION_SPEED = 0.5;
     private static final float EJECTION_SCATTER = 0.5f;
     private static final Map<ShooterBone, Effect> PENDING = new HashMap<>();
+    // A bullet's trail can arrive a tick after its flash, when recoil has already moved the gun.
+    private static final Map<Integer, Vec3> LATEST_MUZZLES = new HashMap<>();
 
     private record ShooterBone(int entityId, String boneName) {
     }
@@ -75,8 +78,16 @@ public final class GunBoneEmitter {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
             PENDING.values().forEach(effect -> effect.spawn(level, null));
+            BulletTrailEmitter.emitPending(level, LATEST_MUZZLES);
         }
         PENDING.clear();
+    }
+
+    @SubscribeEvent
+    static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide()) {
+            LATEST_MUZZLES.remove(event.getEntity().getId());
+        }
     }
 
     private static void spawnCasing(ClientLevel level, ClientboundEjectionPortPacket packet, BoneWorldPose port) {
@@ -94,6 +105,7 @@ public final class GunBoneEmitter {
     }
 
     private static void spawnMuzzleFlash(ClientLevel level, ClientboundMuzzleFlashPacket packet, Vec3 pos) {
+        LATEST_MUZZLES.put(packet.entityId(), pos);
         MuzzleFlashVisuals visuals = packet.visuals();
         if (level.isFluidAtPosition(BlockPos.containing(pos), s -> s.is(FluidTags.WATER))
                 && !visuals.underwaterBursts().isEmpty()) {
