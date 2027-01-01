@@ -9,7 +9,6 @@ import io.redspace.irons_artifice.modifier.ValueStackModifier;
 import io.redspace.irons_artifice.registry.IronsArtificeSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -41,7 +40,7 @@ public final class EnchantedBulletModifier extends ValueStackModifier {
         var shooter = event.getEntity();
         if (!shouldConsumeAmmoForEnchantedBullet(shooter, event.getShotProfile())) {
             event.setCanceled(true);
-            PlayableSound.of(IronsArtificeSounds.INFINITY_BULLET, 1, 0.9f, 1.1f).play(shooter.level(), shooter.position(), SoundSource.NEUTRAL);
+            PlayableSound.of(IronsArtificeSounds.INFINITY_BULLET, 1, 0.9f, 1.1f).play(shooter.level(), shooter.position(), shooter.getSoundSource());
             if (shooter instanceof Player player) {
                 player.sendOverlayMessage(Component.translatable("irons_artifice.tooltip.refunded_ammo", event.getAmmoToConsume()).withStyle(ChatFormatting.LIGHT_PURPLE));
             }

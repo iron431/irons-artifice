@@ -32,6 +32,7 @@
 - Fixed stacking Hair Triggers giving some guns an infinite fire rate
 - Fixed muzzle flashes appearing beside the gun in first person while walking or at a field of view other than 70
 - Fixed bullet tracers not starting at the muzzle of the gun, and bending on their way to the target
+- Fixed gun sounds using the Friendly Mobs volume slider. Gunshots use the shooter's category, such as Players or Hostile Mobs, and bullet impacts use Ambient/Environment
 
 ### API
 #### Soft Breaking Changes
@@ -60,6 +61,7 @@
 - Added `ValueModifier.Operation.MULTIPLY_BASE`, which multiplies the base plus all `ADD` modifiers, like vanilla's `ADD_MULTIPLIED_BASE`
 - Added `Utils#formatValueModifierDescription(ValueModifier, Component, ComponentType.Sentiment)`
 - Added `FireCycleEffect`, what a `FireCycleCue` does when the fire cycle reaches it. `FireCycleEffect.Sound` plays a sound, and `FireCycleEffect#ejectCasing` ejects a casing particle from the gun model's `ejection_port` bone
+- Added `GunShotSoundStack#playGunShotSound(Level, Vec3, SoundSource)`. The overload without a `SoundSource` plays as `AMBIENT`
 - Added `IronsArtificeItems`, `IronsArtificeEntities`, `IronsArtificeSounds`, `IronsArtificeParticles` and `IronsArtificeAttributes`, the public registry classes
   - `ItemRegistry`, `EntityRegistry`, `SoundRegistry` and `ParticleRegistry` are deprecated. Their fields point to the new registries
 - `CriterionRegistry`, `DataAttachmentRegistry`, `DataComponentRegistry`, `MenuRegistry` and `ExtendedRaiderTypes` are now marked `@ApiStatus.Internal`

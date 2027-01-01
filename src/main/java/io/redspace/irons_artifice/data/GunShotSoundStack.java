@@ -58,17 +58,21 @@ public class GunShotSoundStack implements Copyable<GunShotSoundStack> {
     }
 
     public void playGunShotSound(Level level, Vec3 pos) {
+        playGunShotSound(level, pos, SoundSource.AMBIENT);
+    }
+
+    public void playGunShotSound(Level level, Vec3 pos, SoundSource soundSource) {
         for (PlayableSound sound : accents) {
-            sound.play(level, pos, SoundSource.NEUTRAL);
+            sound.play(level, pos, soundSource);
         }
         if (level instanceof ServerLevel serverLevel) {
             PacketDistributor.sendToPlayersNear(serverLevel, null, pos.x, pos.y, pos.z, 12 * 16,
-                    new ClientboundGunshotSoundPacket(SoundSource.NEUTRAL, pos.x, pos.y, pos.z, List.of(this.baseSound, this.echoSound)));
+                    new ClientboundGunshotSoundPacket(soundSource, pos.x, pos.y, pos.z, List.of(this.baseSound, this.echoSound)));
         }
     }
 
     public void playDryFireSound(Level level, Vec3 pos) {
-        this.dryFireSound.play(level, pos, SoundSource.NEUTRAL);
+        this.dryFireSound.play(level, pos, SoundSource.AMBIENT);
     }
 
     @Override

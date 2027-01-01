@@ -57,7 +57,7 @@ public class DrownedPirateHelper {
                         level.addFreshEntity(pirate);
                     }
                 }
-                level.playSound(null, BlockPos.containing(pos), IronsArtificeSounds.PIRATE_AMBUSH.get(), SoundSource.NEUTRAL, 2.5f, 1);
+                level.playSound(null, BlockPos.containing(pos), IronsArtificeSounds.PIRATE_AMBUSH.get(), SoundSource.HOSTILE, 2.5f, 1);
                 break;
             }
         }

@@ -105,7 +105,7 @@ public final class GunplayManager {
         float pitch = rotation.x - offset.pitch();
         float yaw = rotation.y + offset.yaw();
         depleteMagazine(shooter, profile, stack, magazine, ammoToConsume);
-        profile.peek(ShotComponents.GUNSHOT_SOUND).playGunShotSound(level, shooter.position());
+        profile.peek(ShotComponents.GUNSHOT_SOUND).playGunShotSound(level, shooter.position(), shooter.getSoundSource());
         RecoilState.addImpulse(shooter, now, profile);
         fireShot(level, shooter, shooter.getEyePosition(), Vec3.directionFromRotation(pitch, yaw), profile);
         applyCharacterBlowback(shooter, profile);
@@ -174,7 +174,7 @@ public final class GunplayManager {
         ShotProfile profile = compose(player, gunProfile, stack);
 
         fireShot(level, player, origin, direction, profile);
-        profile.peek(ShotComponents.GUNSHOT_SOUND).playGunShotSound(level, origin);
+        profile.peek(ShotComponents.GUNSHOT_SOUND).playGunShotSound(level, origin, player.getSoundSource());
         playFireAnimation(player, stack, gunItem, profile);
         return true;
     }

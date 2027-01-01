@@ -90,7 +90,7 @@ public class CowboyHatItem extends BaseGeoItem {
     private static void performInstantReload(LivingEntity livingAttacker, GunItem gunItem, MagazineContents contents, ItemStack gunstack, ItemStack stack) {
         int missing = contents.missing(gunItem.magazineCapacity());
         MagazineContents.set(gunstack, contents.with(gunItem.magazineCapacity()));
-        livingAttacker.level().playSound(null, livingAttacker.getX(), livingAttacker.getY(), livingAttacker.getZ(), IronsArtificeSounds.INSTANT_RELOAD.get(), SoundSource.NEUTRAL, 1, 1);
+        livingAttacker.level().playSound(null, livingAttacker.getX(), livingAttacker.getY(), livingAttacker.getZ(), IronsArtificeSounds.INSTANT_RELOAD.get(), livingAttacker.getSoundSource(), 1, 1);
         if (GunItem.isReloading(gunstack)) {
             ReloadState.remove(gunstack);
             GunplayManager.cancelGunAnimation(livingAttacker, gunstack);

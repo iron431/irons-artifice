@@ -44,9 +44,9 @@ public class ImpactSoundStack implements Copyable<ImpactSoundStack> {
     public void playImpactSound(Level level, Vec3 pos, boolean entity) {
         var base = entity ? this.baseEntityImpact : this.baseBlockImpact;
         var accents = entity ? this.entityAccents : this.blockAccents;
-        base.ifPresent(sound -> sound.play(level, pos, SoundSource.NEUTRAL));
+        base.ifPresent(sound -> sound.play(level, pos, SoundSource.AMBIENT));
         for (PlayableSound sound : accents) {
-            sound.play(level, pos, SoundSource.NEUTRAL);
+            sound.play(level, pos, SoundSource.AMBIENT);
         }
     }
 

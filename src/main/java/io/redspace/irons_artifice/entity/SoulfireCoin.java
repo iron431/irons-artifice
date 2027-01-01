@@ -114,8 +114,8 @@ public class SoulfireCoin extends Entity {
         empower(bullet);
         RandomSource random = bullet.getRandom();
         Vec3 location = event.getRayTraceResult().getLocation();
-        bullet.level().playSound(null, location.x, location.y, location.z, IronsArtificeSounds.BULLET_IMPACT_RICOCHET, SoundSource.NEUTRAL, 2f, 0.9f + random.nextFloat() * 0.2f);
-        bullet.level().playSound(null, location.x, location.y, location.z, IronsArtificeSounds.SOULFIRE_COIN_HIT, SoundSource.NEUTRAL, 2f, 0.9f + random.nextFloat() * 0.2f);
+        bullet.level().playSound(null, location.x, location.y, location.z, IronsArtificeSounds.BULLET_IMPACT_RICOCHET, soulfireCoin.getSoundSource(), 2f, 0.9f + random.nextFloat() * 0.2f);
+        bullet.level().playSound(null, location.x, location.y, location.z, IronsArtificeSounds.SOULFIRE_COIN_HIT, soulfireCoin.getSoundSource(), 2f, 0.9f + random.nextFloat() * 0.2f);
     }
 
     private static void empower(Bullet bullet) {
@@ -172,6 +172,11 @@ public class SoulfireCoin extends Entity {
                 && distanceToSqr(candidate) <= range * range
                 && Utils.canHarm(shooter, candidate)
                 && Utils.hasLineOfSight(this, candidate);
+    }
+
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.AMBIENT;
     }
 
     private void die(ServerLevel level) {
