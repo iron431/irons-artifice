@@ -128,11 +128,11 @@ public final class ClientHelper {
     }
 
     public static void handleMuzzleFlash(ClientboundMuzzleFlashPacket msg) {
-        MuzzleFlashEmitter.enqueue(msg);
+        GunBoneEmitter.enqueueMuzzleFlash(msg);
     }
 
     public static void handleEjectionPort(ClientboundEjectionPortPacket msg) {
-        EjectionPortEmitter.enqueue(msg);
+        GunBoneEmitter.enqueueCasing(msg);
     }
 
     public static void handleGunAnimationPacket(ClientboundGunAnimationPacket msg) {

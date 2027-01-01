@@ -43,6 +43,7 @@
 - `FireCycleCue#sound` is deprecated. `FireCycleCue` is now a record of `percent` and `effect`. The `FireCycleCue(percent, sound)` constructor still works, and `sound()` returns a silent sound when the effect is not a sound
   - Record patterns that take a `PlayableSound` no longer compile
 - `FireCycleCueStack#playDueCues` now takes `(LivingEntity shooter, float percent, int cueIndex, float pitchMultiplier)`. Sound cues play at the shooter's position with `SoundSource.PLAYERS`
+- `MuzzleFlashEmitter` is removed. Call `ClientHelper#handleMuzzleFlash` to show a muzzle flash
 
 #### Additions
 - Added gun attributes, registered in `IronsArtificeAttributes` and carried by every living entity. When an entity composes a shot, its gun attribute modifiers are added to the matching shot component

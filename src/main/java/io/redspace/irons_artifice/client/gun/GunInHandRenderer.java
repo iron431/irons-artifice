@@ -13,8 +13,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import io.redspace.irons_artifice.api.GunAnimations;
 import io.redspace.irons_artifice.api.GunBones;
 import io.redspace.irons_artifice.client.BoneWorldPose;
-import io.redspace.irons_artifice.client.EjectionPortEmitter;
-import io.redspace.irons_artifice.client.MuzzleFlashEmitter;
+import io.redspace.irons_artifice.client.GunBoneEmitter;
 import io.redspace.irons_artifice.client.compat.IrisHelper;
 import io.redspace.irons_artifice.data.HandOccupancy;
 import io.redspace.irons_artifice.data.ShotComponents;
@@ -42,7 +41,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.BiConsumer;
 
 public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
 
@@ -80,14 +78,14 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
     }
 
     protected void handleMuzzleFlashEmission(@NonNull RenderPassInfo<GeoRenderState> renderPassInfo) {
-        emitAtBone(renderPassInfo, GunBones.SOCKET_MUZZLE, MuzzleFlashEmitter::tryEmit);
+        emitAtBone(renderPassInfo, GunBones.SOCKET_MUZZLE);
     }
 
     protected void handleEjectionPortEmission(@NonNull RenderPassInfo<GeoRenderState> renderPassInfo) {
-        emitAtBone(renderPassInfo, GunBones.EJECTION_PORT, EjectionPortEmitter::tryEmit);
+        emitAtBone(renderPassInfo, GunBones.EJECTION_PORT);
     }
 
-    private void emitAtBone(RenderPassInfo<GeoRenderState> renderPassInfo, String boneName, BiConsumer<Integer, BoneWorldPose> emitter) {
+    private void emitAtBone(RenderPassInfo<GeoRenderState> renderPassInfo, String boneName) {
         if (!isHandPerspective(renderPassInfo.renderState())) {
             return;
         }
@@ -99,7 +97,7 @@ public class GunInHandRenderer extends GeoItemRenderer<GunItem> {
                 renderPassInfo.addPerBoneRender(bone, (pass, emittingBone, tasks) -> {
                     // The shadow map is drawn from the sun's point of view, so its poses do not map back to the world.
                     if (!IrisHelper.isRenderingShadowPass()) {
-                        emitter.accept(ownerId, new BoneWorldPose(pass.poseStack(), isFirstPersonPerspective(pass.renderState())));
+                        GunBoneEmitter.emit(ownerId, boneName, new BoneWorldPose(pass.poseStack(), isFirstPersonPerspective(pass.renderState())));
                     }
                 })
         );
